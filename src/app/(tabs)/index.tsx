@@ -1,0 +1,130 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import React, { useState } from 'react';
+import { Linking, Text, TextInput, View } from 'react-native';
+import { Decor } from '../../components/Decor';
+import { Badge, Button, Card, Choice, H2, Notice, P, Plate, Row, Screen } from '../../components/ui';
+import { api, errorText } from '../../lib/api';
+import { useAuth } from '../../lib/auth';
+import { STATES_FALLBACK, toOptions } from '../../lib/helpers';
+import { colors, radius, space } from '../../lib/theme';
+
+export default function FindOwner() {
+  const { config, user } = useAuth();
+  const states = toOptions(config?.states?.length ? config.states : STATES_FALLBACK);
+  const [rego, setRego] = useState('');
+  const [state, setState] = useState<string>(String(config?.default_state ?? states[0]?.value ?? 'QLD'));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<any>(null);
+
+  const search = async () => {
+    const plate = rego.replace(/\s+/g, '').toUpperCase();
+    if (!plate) return setError('Type a number plate first.');
+    setBusy(true);
+    setError(null);
+    setResult(null);
+    try {
+      const r = await api.get('search', { rego: plate });
+      setResult({ ...r, _rego: plate });
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // The plate can be registered in more than one state; the chosen state comes first.
+  const matches: any[] = (result?.vehicles ?? []).slice().sort((a: any, b: any) => (a.state === state ? -1 : b.state === state ? 1 : 0));
+
+  return (
+    <Screen>
+      <View style={{ backgroundColor: colors.charcoal, borderRadius: radius.lg, padding: space.xl, marginBottom: space.lg, overflow: 'hidden' }}>
+        <Decor spot="sky" width="100%" height="100%" style={{ top: 0, left: 0, opacity: 0.55 }} />
+        <Decor spot="scene" width={64} height={86} style={{ right: 8, top: 8 }} />
+        <Text style={{ color: colors.white, fontSize: 24, fontWeight: '800', paddingRight: config?.colours?.decor?.scene ? 64 : 0 }}>
+          {user?.first_name ? `Hi ${user.first_name}.` : 'Need to reach a car owner?'}
+        </Text>
+        <Text style={{ color: '#CFCFD6', fontSize: 15, marginTop: 6, marginBottom: space.lg }}>
+          Lights left on, blocking a driveway, damage, or something worse — type the plate and send the owner a message.
+          Their details stay private.
+        </Text>
+        <View>
+        <TextInput
+          value={rego}
+          onChangeText={(t) => setRego(t.toUpperCase())}
+          placeholder="ABC123"
+          placeholderTextColor="#8A8A94"
+          autoCapitalize="characters"
+          autoCorrect={false}
+          returnKeyType="search"
+          onSubmitEditing={search}
+          style={{
+            backgroundColor: colors.white,
+            borderRadius: radius.md,
+            fontSize: 26,
+            fontWeight: '800',
+            letterSpacing: 3,
+            textAlign: 'center',
+            paddingVertical: 12,
+            marginBottom: space.md,
+            color: colors.charcoal,
+          }}
+        />
+        <Decor spot="plate" width={58} height={50} style={{ top: -22, left: -18 }} />
+        </View>
+        <Choice options={states} value={state} onChange={setState} />
+        <Button title="Look up plate" icon="search" onPress={search} busy={busy} />
+      </View>
+
+      {error ? <Notice text={error} /> : null}
+
+      {result && !matches.length ? (
+        <Card>
+          <Plate text={result._rego} />
+          <P style={{ marginTop: space.sm }}>
+            This plate isn't registered on Reggie yet, so we can't reach the owner. If it's urgent, call 000 (or Policelink 131 444).
+          </P>
+        </Card>
+      ) : null}
+      {matches.map((v: any, i: number) => (
+        <Card key={`${v.rego}-${v.state}-${i}`}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: space.sm, flexWrap: 'wrap' }}>
+            <Plate text={`${v.rego} · ${v.state}`} />
+            {v.stolen ? <Badge text="Reported stolen" kind="danger" /> : null}
+            {v.demo ? <Badge text="Example" kind="warn" /> : null}
+          </View>
+          <P style={{ fontWeight: '700' }}>{[v.year, v.colour, v.make, v.model].filter(Boolean).join(' ')}</P>
+          {Array.isArray(v.features) && v.features.length ? <P muted>{v.features.join(' · ')}</P> : null}
+          {v.owner_name ? <P muted>Owner: {v.owner_name}</P> : null}
+          {v.stolen ? (
+            <Notice kind="warn" text="This vehicle has been reported stolen. Don't approach anyone. Report a sighting so the owner and police know where it is." />
+          ) : null}
+          <View style={{ height: space.sm }} />
+          {v.stolen && v.report_id ? (
+            <Button title="Report a sighting" icon="eye" onPress={() => router.push({ pathname: '/stolen', params: { sighting: String(v.report_id) } })} />
+          ) : null}
+          <Button
+            title="Message the owner"
+            kind={v.stolen ? 'outline' : 'primary'}
+            icon="chatbubble-ellipses"
+            onPress={() => router.push({ pathname: '/message', params: { rego: v.rego, state: v.state } })}
+          />
+          {v.owner_phone ? <Button title={`Call the owner (${v.owner_phone})`} kind="plain" icon="call-outline" onPress={() => Linking.openURL(`tel:${String(v.owner_phone).replace(/\s+/g, '')}`)} /> : null}
+        </Card>
+      ))}
+      {result?.other_matches ? <P muted>Plates matched but not the details you typed.</P> : null}
+
+      <H2 style={{ marginTop: space.md }}>Around Reggie</H2>
+      <View style={{ borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.line }}>
+        <Row icon="warning-outline" title="Stolen vehicles" sub="See reported stolen cars and report sightings" onPress={() => router.push('/stolen')} />
+        <Row icon="pricetags-outline" title="Cars for sale" sub="Browse cars with real service history" onPress={() => router.push('/sales')} />
+        <Row icon="shield-checkmark-outline" title="Check a logbook certificate" sub="Confirm a Reggie logbook is genuine" onPress={() => router.push('/verify')} />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: space.lg }}>
+        <Ionicons name="call-outline" size={16} color={colors.muted} />
+        <P muted style={{ flex: 1, fontSize: 13 }}>In an emergency always call 000 first.</P>
+      </View>
+    </Screen>
+  );
+}

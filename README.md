@@ -1,0 +1,38 @@
+# Reggie app — version 1.0.3
+
+The Android (and later iPhone) app for Reggie. Built with Expo. It talks to the
+website through the app API added in plugin 4.0.0:
+`https://reggiealerts.com.au/wp-json/reggie/v1/`
+
+Member and business features only — staff and admin stay on the website.
+Needs plugin 4.4.1 or later.
+
+## What's in it
+
+- **Find**: look up a plate, message the owner (with your location if you like), stolen vehicles and sightings, cars for sale, check a logbook certificate
+- **Garage**: your cars, logbook (accept or decline business entries; type is multi-select; receipt photos), allow or remove businesses, reminders, fuel, sell, report stolen, rego renewal upload, logbook PDF
+- **Messages**: one place for everything: About my cars, Car sales, Business enquiries, Reggie team, plus message safety (pause, unblock)
+- **Services**: directory search, save, reviews, ask for a quote, claim a business
+- **More**: My business (add a card / manage payment with Stripe, edit listing), Customer logbooks (businesses), prize draws, profile, notifications, contact, sign out, delete account
+
+## Where things live
+
+- `src/app/` — every file is a screen
+- `src/lib/api.ts` — talks to the website (headers, token, errors)
+- `src/lib/auth.tsx` — sign in, register, app/config, app/session
+- `src/lib/push.ts` — phone notifications (Expo)
+- `src/lib/theme.ts` — charcoal / magenta / white
+- `assets/` — app icon and splash (placeholders — swap in the Reggie logo)
+- `app.json` — app name, Android package `com.reggiealerts.app`, website address (`extra.apiBase`)
+
+## Versions
+
+Change `version` in both `app.json` and `package.json`, and bump `android.versionCode`
+by 1, for every build you upload to Google Play.
+
+## Changes
+
+- 1.0.3: Seasonal decorations on the Find screen from the website's theme: holly and a Christmas tree, Easter eggs and the Easter bunny, New Year fireworks and a party popper.
+- 1.0.2: Uses the website's colour theme (Reggie, Black red and gold, Christmas, Easter, New Year), read from app/config when the app starts.
+- 1.0.1: Inbox is now Messages (all folders). Customer logbooks for businesses. Add a card / Manage payment for listings. Every screen checked against plugin 4.3.0's real fields (1.0.0 had guessed some). Location for sightings and messages. Logbook PDFs and receipts download and open in the share sheet.
+- 1.0.0: First version.

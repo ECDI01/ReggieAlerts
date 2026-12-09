@@ -1,0 +1,281 @@
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleProp,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  View,
+  ViewStyle,
+} from 'react-native';
+import { colors, font, radius, space } from '../lib/theme';
+
+export type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+export function Screen({
+  children,
+  refreshing,
+  onRefresh,
+  padded = true,
+}: {
+  children: React.ReactNode;
+  refreshing?: boolean;
+  onRefresh?: () => void;
+  padded?: boolean;
+}) {
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: colors.page }}
+      contentContainerStyle={padded ? { padding: space.lg, paddingBottom: space.xxl * 2 } : undefined}
+      keyboardShouldPersistTaps="handled"
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.magenta} colors={[colors.magenta]} />
+        ) : undefined
+      }
+    >
+      {children}
+    </ScrollView>
+  );
+}
+
+export function Card({ children, style, onPress }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
+  if (onPress) {
+    return (
+      <Pressable onPress={onPress} style={({ pressed }) => [s.card, pressed && { opacity: 0.85 }, style]}>
+        {children}
+      </Pressable>
+    );
+  }
+  return <View style={[s.card, style]}>{children}</View>;
+}
+
+export function H1({ children }: { children: React.ReactNode }) {
+  return <Text style={s.h1}>{children}</Text>;
+}
+export function H2({ children, style }: { children: React.ReactNode; style?: any }) {
+  return <Text style={[s.h2, style]}>{children}</Text>;
+}
+export function P({ children, muted, style, numberOfLines }: { children: React.ReactNode; muted?: boolean; style?: any; numberOfLines?: number }) {
+  return (
+    <Text numberOfLines={numberOfLines} style={[s.p, muted && { color: colors.muted }, style]}>
+      {children}
+    </Text>
+  );
+}
+export function Label({ children }: { children: React.ReactNode }) {
+  return <Text style={s.label}>{children}</Text>;
+}
+
+export function Button({
+  title,
+  onPress,
+  kind = 'primary',
+  busy,
+  disabled,
+  icon,
+  style,
+}: {
+  title: string;
+  onPress: () => void;
+  kind?: 'primary' | 'dark' | 'outline' | 'danger' | 'plain';
+  busy?: boolean;
+  disabled?: boolean;
+  icon?: IconName;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const bg =
+    kind === 'primary' ? colors.magenta : kind === 'dark' ? colors.charcoal : kind === 'danger' ? colors.danger : 'transparent';
+  const fg = kind === 'outline' || kind === 'plain' ? (kind === 'outline' ? colors.charcoal : colors.magenta) : colors.white;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled || busy}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        s.button,
+        { backgroundColor: bg },
+        kind === 'outline' && { borderWidth: 1.5, borderColor: colors.charcoal },
+        (disabled || busy) && { opacity: 0.5 },
+        pressed && { opacity: 0.8 },
+        style,
+      ]}
+    >
+      {busy ? (
+        <ActivityIndicator color={fg} />
+      ) : (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {icon ? <Ionicons name={icon} size={18} color={fg} /> : null}
+          <Text style={[s.buttonText, { color: fg }]}>{title}</Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+export function Field({ label, hint, ...props }: TextInputProps & { label?: string; hint?: string }) {
+  return (
+    <View style={{ marginBottom: space.md }}>
+      {label ? <Label>{label}</Label> : null}
+      <TextInput
+        placeholderTextColor={colors.muted}
+        {...props}
+        style={[s.input, props.multiline && { minHeight: 100, textAlignVertical: 'top' }, props.style]}
+      />
+      {hint ? <Text style={s.hint}>{hint}</Text> : null}
+    </View>
+  );
+}
+
+/** Tappable pills for choosing one option (or several with multi). */
+export function Choice({
+  options,
+  value,
+  onChange,
+  multi,
+}: {
+  options: { value: string; label: string }[];
+  value: string | string[];
+  onChange: (v: any) => void;
+  multi?: boolean;
+}) {
+  const selected = (v: string) => (Array.isArray(value) ? value.includes(v) : value === v);
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: space.md }}>
+      {options.map((o) => {
+        const on = selected(o.value);
+        return (
+          <Pressable
+            key={o.value}
+            onPress={() => {
+              if (multi) {
+                const arr = Array.isArray(value) ? value : [];
+                onChange(on ? arr.filter((x) => x !== o.value) : [...arr, o.value]);
+              } else onChange(o.value);
+            }}
+            style={[s.chip, on && { backgroundColor: colors.charcoal, borderColor: colors.charcoal }]}
+          >
+            <Text style={{ color: on ? colors.white : colors.text, fontWeight: '600', fontSize: font.small }}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function Loading({ text }: { text?: string }) {
+  return (
+    <View style={{ padding: space.xxl, alignItems: 'center' }}>
+      <ActivityIndicator color={colors.magenta} size="large" />
+      {text ? <P muted style={{ marginTop: space.md }}>{text}</P> : null}
+    </View>
+  );
+}
+
+export function Notice({ text, kind = 'error', onRetry }: { text: string; kind?: 'error' | 'ok' | 'info' | 'warn'; onRetry?: () => void }) {
+  const map = {
+    error: [colors.dangerTint, colors.danger, 'alert-circle'],
+    ok: [colors.okTint, colors.ok, 'checkmark-circle'],
+    info: [colors.magentaTint, colors.magentaDark, 'information-circle'],
+    warn: [colors.warnTint, colors.warn, 'warning'],
+  } as const;
+  const [bg, fg, icon] = map[kind];
+  return (
+    <View style={[s.notice, { backgroundColor: bg }]}>
+      <Ionicons name={icon as IconName} size={20} color={fg} />
+      <Text style={{ color: fg, flex: 1, fontSize: font.body }}>{text}</Text>
+      {onRetry ? (
+        <Pressable onPress={onRetry}>
+          <Text style={{ color: fg, fontWeight: '700' }}>Retry</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function Empty({ icon = 'file-tray-outline', title, text }: { icon?: IconName; title: string; text?: string }) {
+  return (
+    <View style={{ alignItems: 'center', padding: space.xxl }}>
+      <Ionicons name={icon} size={40} color={colors.muted} />
+      <Text style={[s.h2, { marginTop: space.md, textAlign: 'center' }]}>{title}</Text>
+      {text ? <P muted style={{ textAlign: 'center' }}>{text}</P> : null}
+    </View>
+  );
+}
+
+export function Row({ icon, title, sub, right, onPress }: { icon?: IconName; title: string; sub?: string; right?: React.ReactNode; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [s.row, pressed && { backgroundColor: colors.page }]}>
+      {icon ? (
+        <View style={[s.rowIcon, { backgroundColor: colors.magentaTint }]}>
+          <Ionicons name={icon} size={20} color={colors.magenta} />
+        </View>
+      ) : null}
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: font.body, fontWeight: '600', color: colors.text }}>{title}</Text>
+        {sub ? <Text style={{ fontSize: font.small, color: colors.muted, marginTop: 2 }}>{sub}</Text> : null}
+      </View>
+      {right ?? (onPress ? <Ionicons name="chevron-forward" size={18} color={colors.muted} /> : null)}
+    </Pressable>
+  );
+}
+
+export function Badge({ text, kind = 'dark' }: { text: string; kind?: 'dark' | 'magenta' | 'ok' | 'warn' | 'danger' }) {
+  const bg = { dark: colors.charcoal, magenta: colors.magenta, ok: colors.ok, warn: colors.warn, danger: colors.danger }[kind];
+  return (
+    <View style={{ backgroundColor: bg, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' }}>
+      <Text style={{ color: colors.white, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' }}>{text}</Text>
+    </View>
+  );
+}
+
+export function Plate({ text }: { text: string }) {
+  return (
+    <View style={[s.plate, { borderColor: colors.charcoal }]}>
+      <Text style={[s.plateText, { color: colors.charcoal }]}>{text}</Text>
+    </View>
+  );
+}
+
+export function Gap({ h = space.md }: { h?: number }) {
+  return <View style={{ height: h }} />;
+}
+
+const s = StyleSheet.create({
+  card: {
+    backgroundColor: colors.white,
+    borderRadius: radius.lg,
+    padding: space.lg,
+    marginBottom: space.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  h1: { fontSize: font.title, fontWeight: '800', color: colors.text, marginBottom: space.sm },
+  h2: { fontSize: font.large, fontWeight: '700', color: colors.text, marginBottom: space.xs },
+  p: { fontSize: font.body, color: colors.text, lineHeight: 21 },
+  label: { fontSize: font.small, fontWeight: '700', color: colors.text, marginBottom: 6 },
+  hint: { fontSize: 12, color: colors.muted, marginTop: 4 },
+  button: { borderRadius: radius.md, paddingVertical: 14, paddingHorizontal: space.lg, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
+  buttonText: { fontSize: font.body, fontWeight: '700' },
+  input: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.md,
+    paddingHorizontal: space.md,
+    paddingVertical: 12,
+    fontSize: font.body,
+    color: colors.text,
+  },
+  chip: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 8 },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: space.md, borderRadius: radius.md, marginBottom: space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.lg, backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line },
+  rowIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.magentaTint, alignItems: 'center', justifyContent: 'center' },
+  plate: { borderWidth: 2, borderColor: colors.charcoal, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start', backgroundColor: colors.white },
+  plateText: { fontWeight: '800', letterSpacing: 1.5, color: colors.charcoal, fontSize: font.body },
+});

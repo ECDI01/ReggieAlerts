@@ -1,25 +1,70 @@
 {
   "expo": {
-    "name": "reggie-app",
-    "slug": "reggie-app",
-    "version": "1.0.0",
+    "name": "Reggie",
+    "slug": "reggie",
+    "version": "1.0.3",
+    "scheme": "reggie",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#1F1F23",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.reggiealerts.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Reggie uses your photos so you can add pictures of your car, receipts and logbook entries.",
+        "NSCameraUsageDescription": "Reggie uses the camera so you can photograph your car, receipts and logbook entries.",
+        "NSLocationWhenInUseUsageDescription": "Reggie uses your location to show where you saw a stolen car or where a car is, only when you choose to share it."
+      }
     },
     "android": {
+      "package": "com.reggiealerts.app",
+      "versionCode": 4,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1F1F23",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#1F1F23"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#E0157F",
+          "defaultChannel": "default"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Reggie uses your photos so you can add pictures of your car, receipts and logbook entries.",
+          "cameraPermission": "Reggie uses the camera so you can photograph your car, receipts and logbook entries."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Reggie uses your location to show where you saw a stolen car or where a car is, only when you choose to share it."
+        }
+      ]
+    ],
+    "extra": {
+      "apiBase": "https://reggiealerts.com.au/wp-json/reggie/v1/"
     }
   }
 }
