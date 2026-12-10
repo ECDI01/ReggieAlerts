@@ -1,0 +1,74 @@
+# Builds the Reggie iPhone app on GitHub's Mac computers.
+#
+# Right now this checks that the iPhone app builds, and saves a copy that runs
+# in the iPhone Simulator (on a Mac). Apple only lets an app be installed on a
+# real iPhone once it's signed with an Apple Developer account. When that
+# account exists, add the signing step here and send it to TestFlight.
+#
+# Runs every time new code is pushed, or from Actions > Build iPhone app > Run workflow.
+name: Build iPhone app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Use the newest Xcode on this Mac
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Using $XC"
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install packages
+        run: npm ci --legacy-peer-deps
+
+      - name: Check the code
+        run: npx tsc --noEmit
+
+      - name: Create the iPhone project
+        run: npx expo prebuild --platform ios
+        env:
+          CI: 1
+
+      - name: Build for the iPhone Simulator
+        run: |
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -n 40
+          test "${PIPESTATUS[0]}" = "0"
+
+      - name: Pack the app
+        id: app
+        run: |
+          VERSION=$(node -p "require('./app.json').expo.version")
+          APP=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -1)
+          ditto -c -k --keepParent "$APP" "Reggie-$VERSION-simulator.zip"
+          echo "file=Reggie-$VERSION-simulator.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Keep a copy with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.app.outputs.file }}
+          path: ${{ steps.app.outputs.file }}

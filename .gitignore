@@ -40,5 +40,3 @@ yarn-error.*
 /ios
 /android
 
-# generated Android folder (built fresh by GitHub)
-/android
