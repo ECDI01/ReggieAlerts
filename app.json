@@ -2,7 +2,7 @@
   "expo": {
     "name": "Reggie Alerts",
     "slug": "reggie",
-    "version": "1.1.5",
+    "version": "1.1.6",
     "scheme": "reggie",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,17 +16,18 @@
         "NSCameraUsageDescription": "Reggie Alerts uses the camera so you can photograph your car, receipts and logbook entries.",
         "NSLocationWhenInUseUsageDescription": "Reggie Alerts uses your location to show where you saw a stolen car or where a car is, only when you choose to share it."
       },
-      "buildNumber": "17"
+      "buildNumber": "18"
     },
     "android": {
       "package": "com.reggiealerts.app",
-      "versionCode": 17,
+      "versionCode": 18,
       "adaptiveIcon": {
         "backgroundColor": "#0B0B0B",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png"

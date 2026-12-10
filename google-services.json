@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "493588925717",
+    "project_id": "reggie-alerts",
+    "storage_bucket": "reggie-alerts.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:493588925717:android:17ecc8e0954e1d25ab2d1c",
+        "android_client_info": {
+          "package_name": "com.reggiealerts.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD0kNj-ktBcGyLG76JJHTyOUDCIA8xfK4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -10,6 +10,7 @@ import { AuthProvider, useAuth } from '../lib/auth';
 import { openPage } from '../lib/links';
 import { setUpChannels } from '../lib/push';
 import { BottomNav, useOnTabScreen } from '../components/BottomNav';
+import { refreshPush, watchPushToken } from '../lib/push';
 import { HeaderTitle } from '../components/HeaderTitle';
 import { colors, space } from '../lib/theme';
 
@@ -35,8 +36,17 @@ function openFromNotification(data: any) {
 }
 
 function Gate() {
-  const { ready, config, configError, reloadConfig } = useAuth();
+  const { ready, config, configError, reloadConfig, user } = useAuth();
   const onTab = useOnTabScreen();
+  const signedIn = !!user;
+
+  // Keep this phone's notification token up to date while signed in.
+  useEffect(() => {
+    if (!signedIn) return;
+    refreshPush().catch(() => {});
+    const sub = watchPushToken();
+    return () => sub.remove();
+  }, [signedIn]);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
