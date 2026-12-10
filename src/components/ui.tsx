@@ -192,6 +192,7 @@ export function Select({
   kind = 'light',
   style,
   accessibilityLabel,
+  compact,
 }: {
   options: { value: string; label: string }[];
   value: string;
@@ -200,6 +201,8 @@ export function Select({
   kind?: 'light' | 'primary';
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
+  /** Smaller, for several drop-downs in a row. */
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const current = options.find((o) => o.value === value);
@@ -216,9 +219,9 @@ export function Select({
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 8,
-            minHeight: 48,
-            paddingHorizontal: 14,
+            gap: compact ? 4 : 8,
+            minHeight: compact ? 44 : 48,
+            paddingHorizontal: compact ? 10 : 14,
             borderRadius: radius.md,
             backgroundColor: kind === 'primary' ? colors.magenta : colors.white,
             borderWidth: kind === 'primary' ? 0 : 1,
@@ -228,11 +231,11 @@ export function Select({
           style,
         ]}
       >
-        <View style={{ width: 20 }} />
-        <Text style={{ flex: 1, textAlign: 'center', color: fg, fontSize: 17, fontWeight: '800', letterSpacing: 0.5 }} numberOfLines={1}>
+        {compact ? null : <View style={{ width: 20 }} />}
+        <Text style={{ flex: 1, textAlign: 'center', color: fg, fontSize: compact ? 14 : 17, fontWeight: compact ? '700' : '800', letterSpacing: compact ? 0 : 0.5 }} numberOfLines={1}>
           {current?.label ?? value}
         </Text>
-        <Ionicons name="chevron-down" size={20} color={fg} />
+        <Ionicons name="chevron-down" size={compact ? 16 : 20} color={fg} />
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: space.xl }} onPress={() => setOpen(false)}>
@@ -345,18 +348,21 @@ export function Row({ icon, title, sub, right, onPress }: { icon?: IconName; tit
 export function Badge({ text, kind = 'dark' }: { text: string; kind?: 'dark' | 'magenta' | 'ok' | 'warn' | 'danger' }) {
   const bg = { dark: colors.charcoal, magenta: colors.magenta, ok: colors.ok, warn: colors.warn, danger: colors.danger }[kind];
   return (
-    <View style={{ backgroundColor: bg, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' }}>
+    <View style={{ backgroundColor: bg, borderRadius: 0, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' }}>
       <Text style={{ color: colors.white, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' }}>{text}</Text>
     </View>
   );
 }
 
 /** A number plate: white, with the double black border (outer edge, white gap, thin inner line) like the website. */
-export function Plate({ text }: { text: string }) {
+export function Plate({ text, center }: { text: string; center?: boolean }) {
   return (
-    <View style={{ alignSelf: 'flex-start', backgroundColor: colors.white, borderWidth: 2, borderColor: colors.charcoal, borderRadius: 7, padding: 2 }}>
+    <View style={{ alignSelf: center ? 'center' : 'flex-start', maxWidth: '100%', backgroundColor: colors.white, borderWidth: 2, borderColor: colors.charcoal, borderRadius: 7, padding: 2 }}>
       <View style={{ borderWidth: 1.5, borderColor: colors.charcoal, borderRadius: 4, paddingHorizontal: 10, paddingVertical: 5 }}>
-        <Text style={[s.plateText, { color: colors.charcoal }]}>{text}</Text>
+        {/* Always one line: long plates shrink to fit. */}
+        <Text style={[s.plateText, { color: colors.charcoal, textAlign: 'center' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          {text}
+        </Text>
       </View>
     </View>
   );
@@ -426,10 +432,10 @@ const s = StyleSheet.create({
     fontSize: font.body,
     color: colors.text,
   },
-  chip: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 8 },
+  chip: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, borderRadius: 0, paddingHorizontal: 14, paddingVertical: 8 },
   notice: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: space.md, borderRadius: radius.md, marginBottom: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.lg, backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line },
-  rowIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.magentaTint, alignItems: 'center', justifyContent: 'center' },
+  rowIcon: { width: 36, height: 36, borderRadius: 0, backgroundColor: colors.magentaTint, alignItems: 'center', justifyContent: 'center' },
   plate: { borderWidth: 2, borderColor: colors.charcoal, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start', backgroundColor: colors.white },
   plateText: { fontWeight: '800', letterSpacing: 1.5, color: colors.charcoal, fontSize: font.body },
 });

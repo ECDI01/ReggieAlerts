@@ -35,7 +35,7 @@ export default function Contact() {
         name: signedIn ? String(user?.first_name ?? '') : name,
         email: signedIn ? String(user?.email ?? '') : email,
       });
-      setMsg({ kind: 'ok', text: 'Thanks — the Reggie team will get back to you by email.' });
+      setMsg({ kind: 'ok', text: 'Thanks — the Reggie Alerts team will get back to you by email.' });
       setMessage('');
     } catch (e) {
       setMsg({ kind: 'error', text: errorText(e) });

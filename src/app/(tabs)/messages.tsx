@@ -16,7 +16,7 @@ type Folder = 'all' | 'cars' | 'sales' | 'enquiries' | 'team';
 function MessagesInner() {
   const params = useLocalSearchParams<{ f?: string }>();
   const { me, config, refreshMe } = useAuth();
-  const brand = String(config?.brand ?? 'Reggie');
+  const brand = String(config?.brand ?? 'Reggie Alerts');
   const c = me?.messages ?? {};
   const [folder, setFolder] = useState<Folder>((params.f as Folder) || 'all');
 
@@ -91,9 +91,9 @@ function AllList({ items, brand, onOpen }: { items: any[]; brand: string; onOpen
       {items.map((m) => (
         <Row
           key={`${m.kind}-${m.id}`}
-          tag={tag[m.kind] ?? m.kind}
-          tagKind={m.kind === 'cars' ? 'dark' : 'magenta'}
-          title={String(m.title)}
+          tag={m.kind === 'cars' ? String(m.label ?? String(m.title).split(' - ')[0]) : tag[m.kind] ?? m.kind}
+          tagKind={m.kind === 'cars' ? 'magenta' : 'dark'}
+          title={m.kind === 'cars' && m.rego ? `About ${m.rego}` : String(m.title)}
           sub={m.preview}
           when={ago(m.at)}
           unread={!!m.unread}
@@ -112,7 +112,7 @@ function CarList({ items }: { items: any[] }) {
         <Row
           key={m.id}
           tag={String(m.type)}
-          tagKind={m.status === 'fake' ? 'warn' : m.stolen ? 'danger' : 'dark'}
+          tagKind={m.status === 'fake' ? 'warn' : 'magenta'}
           title={String(m.vehicle)}
           sub={m.body}
           when={ago(m.received)}

@@ -5,7 +5,7 @@ import { api, errorText } from '../lib/api';
 import { niceDate } from '../lib/helpers';
 import { space } from '../lib/theme';
 
-/** Check that a Reggie logbook certificate is genuine. */
+/** Check that a Reggie Alerts logbook certificate is genuine. */
 export default function VerifyCertificate() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -30,13 +30,13 @@ export default function VerifyCertificate() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Check a certificate' }} />
-      <P muted style={{ marginBottom: space.md }}>Enter the code printed on a Reggie logbook PDF to confirm it's genuine and up to date.</P>
+      <P muted style={{ marginBottom: space.md }}>Enter the code printed on a Reggie Alerts logbook PDF to confirm it's genuine and up to date.</P>
       <Field value={code} onChangeText={setCode} placeholder="Certificate code" autoCapitalize="characters" autoCorrect={false} />
       <Button title="Check" onPress={check} busy={busy} disabled={!code} />
       {error ? <Notice text={error} /> : null}
       {result ? (
         <Card>
-          <Notice kind={ok ? (result.current === false ? 'warn' : 'ok') : 'error'} text={ok ? (result.current === false ? 'Genuine, but the logbook has changed since this copy was made. Ask for a fresh copy.' : 'This is a genuine Reggie logbook.') : String(result.message ?? 'We could not find this certificate.')} />
+          <Notice kind={ok ? (result.current === false ? 'warn' : 'ok') : 'error'} text={ok ? (result.current === false ? 'Genuine, but the logbook has changed since this copy was made. Ask for a fresh copy.' : 'This is a genuine Reggie Alerts logbook.') : String(result.message ?? 'We could not find this certificate.')} />
           {ok ? (
             <>
               <H2>{String(result.vehicle)}</H2>

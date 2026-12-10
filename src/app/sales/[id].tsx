@@ -115,7 +115,7 @@ export default function SaleListing() {
         ) : null}
         {c.logbook ? (
           <Card>
-            <H2>Reggie service history</H2>
+            <H2>Reggie Alerts service history</H2>
             <P muted>
               {c.logbook.entries} record{c.logbook.entries === 1 ? '' : 's'}
               {c.logbook.last ? `, last ${niceDate(c.logbook.last)}` : ''}

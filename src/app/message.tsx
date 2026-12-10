@@ -1,6 +1,7 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
-import { Image } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import { HumanCheck } from '../components/HumanCheck';
 import { Button, Card, Field, Label, Notice, P, Plate, Screen, Select } from '../components/ui';
 import { api, errorText } from '../lib/api';
@@ -61,11 +62,21 @@ export default function SendMessage() {
 
   if (sent) {
     return (
-      <Screen>
+      <View style={{ flex: 1, backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center', padding: space.xl }}>
         <Stack.Screen options={{ title: 'Message sent' }} />
-        <Notice kind="ok" text={typeof sent === 'string' ? sent : 'Your message is on its way to the owner. Thanks for looking out.'} />
-        <Button title="Done" onPress={() => router.back()} />
-      </Screen>
+        <View
+          accessible
+          accessibilityLabel="Message sent"
+          style={{ width: 120, height: 120, borderRadius: 60, backgroundColor: colors.magenta, alignItems: 'center', justifyContent: 'center', marginBottom: space.lg }}
+        >
+          <Ionicons name="checkmark" size={80} color={colors.white} />
+        </View>
+        <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text, textAlign: 'center' }}>Message sent.</Text>
+        <Text style={{ fontSize: 17, color: colors.text, textAlign: 'center', marginTop: space.sm, marginBottom: space.xl }}>
+          Thanks for looking out for your community.
+        </Text>
+        <Button title="Done" onPress={() => router.back()} style={{ alignSelf: 'stretch' }} />
+      </View>
     );
   }
 
@@ -81,7 +92,7 @@ export default function SendMessage() {
             accessibilityLabel={`Photo of ${desc || 'the car'}`}
           />
         ) : null}
-        <Plate text={`${rego ?? ''} · ${state ?? ''}`} />
+        <Plate center text={`${rego ?? ''} · ${state ?? ''}`} />
         {desc ? <P style={{ fontWeight: '700', marginTop: space.sm }}>{desc}</P> : null}
         <P muted style={{ marginTop: space.sm }}>
           The owner never sees your contact details unless you choose to share them in your message.

@@ -38,7 +38,7 @@ export default function More() {
           </>
         ) : (
           <>
-            <Text style={{ color: colors.white, fontSize: 20, fontWeight: '800', marginBottom: space.md }}>Get more from Reggie</Text>
+            <Text style={{ color: colors.white, fontSize: 20, fontWeight: '800', marginBottom: space.md }}>Get more from Reggie Alerts</Text>
             <Button title="Sign in" onPress={() => router.push('/sign-in')} />
             <Button title="Create a free account" kind="outline" style={{ borderColor: colors.white }} onPress={() => router.push('/register')} />
           </>
@@ -78,14 +78,14 @@ export default function More() {
 
       <H2>Help</H2>
       <Group>
-        <Row icon="mail-outline" title="Contact the Reggie team" onPress={() => router.push('/contact')} />
+        <Row icon="mail-outline" title="Contact the Reggie Alerts team" onPress={() => router.push('/contact')} />
         {pages
           .filter(([k]) => pageLink(config, k))
           .map(([k, label]) => (
             <Row key={k} icon="document-outline" title={label} onPress={() => openPage(pageLink(config, k))} />
           ))}
       </Group>
-      <P muted style={{ textAlign: 'center', fontSize: 12 }}>Reggie app {APP_VERSION}</P>
+      <P muted style={{ textAlign: 'center', fontSize: 12 }}>Reggie Alerts {APP_VERSION}</P>
     </Screen>
   );
 }

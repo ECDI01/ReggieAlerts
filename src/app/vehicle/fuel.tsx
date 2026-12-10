@@ -1,7 +1,9 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Alert, Text, View } from 'react-native';
-import { Button, Card, Field, H2, Loading, Notice, Row, Screen, Toggle } from '../../components/ui';
+import { LineChart } from '../../components/LineChart';
+import { Button, Card, Choice, Field, H2, Loading, Notice, P, Row, Screen, Toggle } from '../../components/ui';
+import { PERIODS, economyPoints, pricePoints, series, type Period } from '../../lib/fuelStats';
 import { api, errorText } from '../../lib/api';
 import { money, niceDate, toIsoDate, today } from '../../lib/helpers';
 import { useLoad } from '../../lib/useLoad';
@@ -16,6 +18,12 @@ export default function Fuel() {
   const [msg, setMsg] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
   const items: any[] = data?.fuel ?? [];
+  const [period, setPeriod] = useState<Period>('month');
+  const p = PERIODS.find((x) => x.value === period)!;
+  const eco = useMemo(() => series(economyPoints(items), period), [items, period]);
+  const price = useMemo(() => series(pricePoints(items), period), [items, period]);
+  const change = (a: number | null, b: number | null, unit: string, fmt: (v: number) => string) =>
+    a === null ? `No fill-ups ${p.now.toLowerCase()} yet.` : `${p.now}: ${fmt(a)} ${unit}${b !== null ? ` (${p.before.toLowerCase()}: ${fmt(b)})` : ''}`;
 
   const add = async () => {
     setBusy(true);
@@ -57,12 +65,29 @@ export default function Fuel() {
       </Card>
       {loading ? <Loading /> : null}
       {error ? <Notice text={error} onRetry={reload} /> : null}
+      {items.length ? (
+        <>
+          <Choice options={PERIODS.map((x) => ({ value: x.value, label: x.label }))} value={period} onChange={(v) => setPeriod(v as Period)} />
+          <Card>
+            <H2>Fuel economy (km per litre)</H2>
+            <P muted style={{ marginBottom: space.sm }}>{change(eco.nowAvg, eco.beforeAvg, 'km/L', (v) => v.toFixed(1))}</P>
+            <LineChart labels={eco.labels} now={eco.now} before={eco.before} nowLabel={p.now} beforeLabel={p.before} format={(v) => v.toFixed(1)} />
+            <P muted style={{ fontSize: 12, marginTop: space.sm }}>Worked out between two fill-ups where you filled the tank.</P>
+          </Card>
+          <Card>
+            <H2>Fuel price (per litre)</H2>
+            <P muted style={{ marginBottom: space.sm }}>{change(price.nowAvg, price.beforeAvg, 'a litre', (v) => `$${v.toFixed(2)}`)}</P>
+            <LineChart labels={price.labels} now={price.now} before={price.before} nowLabel={p.now} beforeLabel={p.before} format={(v) => `$${v.toFixed(2)}`} />
+            <P muted style={{ fontSize: 12, marginTop: space.sm }}>Cost ÷ litres for each fill-up.</P>
+          </Card>
+        </>
+      ) : null}
       <View style={{ borderRadius: radius.lg, overflow: 'hidden', borderWidth: items.length ? 1 : 0, borderColor: colors.line }}>
         {items.map((r) => (
           <Row
             key={String(r.id)}
             icon="water-outline"
-            title={`${r.litres} L · ${money(r.cost)}`}
+            title={`${r.litres} L · ${money(r.cost)}${Number(r.litres) > 0 && Number(r.cost) > 0 ? ` · $${(Number(r.cost) / Number(r.litres)).toFixed(2)}/L` : ''}`}
             sub={[niceDate(r.date), `${Number(r.odometer).toLocaleString('en-AU')} km`, r.full ? 'full tank' : ''].filter(Boolean).join(' · ')}
             onPress={() => remove(r)}
           />

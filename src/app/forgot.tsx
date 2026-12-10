@@ -28,7 +28,7 @@ export default function Forgot() {
       <H1>Reset your password</H1>
       {done ? (
         <>
-          <Notice kind="ok" text="If that email has a Reggie account, a reset link is on its way. Check your inbox (and junk folder)." />
+          <Notice kind="ok" text="If that email has a Reggie Alerts account, a reset link is on its way. Check your inbox (and junk folder)." />
           <Button title="Back to sign in" onPress={() => router.replace('/sign-in')} />
         </>
       ) : (

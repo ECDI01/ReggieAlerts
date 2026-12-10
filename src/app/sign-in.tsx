@@ -30,7 +30,7 @@ export default function SignIn() {
   return (
     <Screen>
       <H1>Welcome back</H1>
-      <P muted style={{ marginBottom: space.lg }}>Use the same email and password as the Reggie website.</P>
+      <P muted style={{ marginBottom: space.lg }}>Use the same email and password as the Reggie Alerts website.</P>
       <Field label="Email" value={login} onChangeText={setLogin} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
       <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" onSubmitEditing={submit} />
       {error ? <Notice text={error} /> : null}

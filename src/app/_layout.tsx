@@ -9,6 +9,7 @@ import { APP_VERSION, versionLessThan } from '../lib/api';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { openPage } from '../lib/links';
 import { setUpChannels } from '../lib/push';
+import { BottomNav, useOnTabScreen } from '../components/BottomNav';
 import { HeaderTitle } from '../components/HeaderTitle';
 import { colors, space } from '../lib/theme';
 
@@ -35,6 +36,7 @@ function openFromNotification(data: any) {
 
 function Gate() {
   const { ready, config, configError, reloadConfig } = useAuth();
+  const onTab = useOnTabScreen();
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
@@ -72,9 +74,9 @@ function Gate() {
     const store = config?.store_url ?? config?.android_store_url ?? 'market://details?id=com.reggiealerts.app';
     return (
       <View style={{ flex: 1, backgroundColor: colors.charcoal, justifyContent: 'center', padding: space.xl }}>
-        <Text style={{ color: colors.white, fontSize: 24, fontWeight: '800', marginBottom: space.md }}>Time to update Reggie</Text>
+        <Text style={{ color: colors.white, fontSize: 24, fontWeight: '800', marginBottom: space.md }}>Time to update Reggie Alerts</Text>
         <Text style={{ color: '#CCCCCC', fontSize: 15, marginBottom: space.xl }}>
-          This version of the app is too old to talk to the Reggie website. Please update to keep going.
+          This version of the app is too old to talk to the Reggie Alerts website. Please update to keep going.
         </Text>
         <Button title="Update the app" onPress={() => Linking.openURL(store)} />
       </View>
@@ -82,6 +84,7 @@ function Gate() {
   }
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.charcoal }}>
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: colors.charcoal },
@@ -96,6 +99,9 @@ function Gate() {
       <Stack.Screen name="register" options={{ title: 'Create account', presentation: 'modal' }} />
       <Stack.Screen name="forgot" options={{ title: 'Reset password', presentation: 'modal' }} />
     </Stack>
+    {/* The main screens draw this as their tab bar; every other screen gets it here. */}
+    {onTab ? null : <BottomNav />}
+    </View>
   );
 }
 

@@ -165,7 +165,7 @@ export function useBrand() {
   return {
     magenta: colors.magenta,
     charcoal: colors.charcoal,
-    name: config?.brand?.name ?? config?.brand ?? 'Reggie',
+    name: config?.brand?.name ?? config?.brand ?? 'Reggie Alerts',
     logo: config?.logo ?? config?.brand?.logo ?? null,
   };
 }

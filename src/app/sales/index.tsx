@@ -1,17 +1,22 @@
 import { router, Stack } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Image, ScrollView, Text, View } from 'react-native';
-import { Badge, Button, Card, Choice, Empty, Field, Loading, Notice, P } from '../../components/ui';
+import { Badge, Button, Card, Empty, Field, Loading, Notice, P, Select } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { listOf, money, pick } from '../../lib/helpers';
 import { colors, radius, space } from '../../lib/theme';
 
 const SORTS = [
   { value: 'new', label: 'Newest' },
-  { value: 'price', label: 'Price ↑' },
-  { value: 'price_desc', label: 'Price ↓' },
+  { value: 'price', label: 'Price: low to high' },
+  { value: 'price_desc', label: 'Price: high to low' },
   { value: 'km', label: 'Lowest km' },
   { value: 'year', label: 'Newest year' },
+];
+
+const PRICES = [
+  { value: '', label: 'Any price' },
+  ...[5000, 10000, 15000, 20000, 30000, 40000, 50000, 75000, 100000].map((n) => ({ value: String(n), label: `Up to $${(n / 1000).toLocaleString('en-AU')}k` })),
 ];
 
 export default function Sales() {
@@ -51,21 +56,17 @@ export default function Sales() {
   useEffect(() => {
     load(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sort, make]);
+  }, [sort, make, pmax]);
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.page }} contentContainerStyle={{ padding: space.lg, paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: 'Cars for sale' }} />
       <Field value={q} onChangeText={setQ} placeholder="Search make, model, suburb…" returnKeyType="search" onSubmitEditing={() => load(1)} />
-      <Field value={pmax} onChangeText={setPmax} placeholder="Max price ($)" keyboardType="number-pad" returnKeyType="search" onSubmitEditing={() => load(1)} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <Choice options={SORTS} value={sort} onChange={setSort} />
-      </ScrollView>
-      {makes.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <Choice options={[{ value: '', label: 'All makes' }, ...makes.map((m) => ({ value: m, label: m }))]} value={make} onChange={setMake} />
-        </ScrollView>
-      ) : null}
+      <View style={{ flexDirection: 'row', gap: space.sm, marginBottom: space.sm }}>
+        <Select compact style={{ flex: 1 }} title="Make" accessibilityLabel="Make" options={[{ value: '', label: 'All makes' }, ...makes.map((m) => ({ value: m, label: m }))]} value={make} onChange={setMake} />
+        <Select compact style={{ flex: 1 }} title="Maximum price" accessibilityLabel="Maximum price" options={PRICES} value={pmax} onChange={setPmax} />
+      </View>
+      <Select compact style={{ marginBottom: space.md }} title="Sort by" accessibilityLabel="Sort by" options={SORTS.map((o) => ({ ...o, label: `Sort: ${o.label}` }))} value={sort} onChange={setSort} />
       {error ? <Notice text={error} onRetry={() => load(1)} /> : null}
       {!loading ? <P muted style={{ marginBottom: space.sm }}>{total} cars</P> : null}
       {!loading && items.length === 0 && !error ? <Empty icon="car-outline" title="No cars match" /> : null}

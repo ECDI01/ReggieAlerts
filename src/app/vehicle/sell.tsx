@@ -176,7 +176,7 @@ export default function Sell() {
       </View>
       <Field label="Description" value={f.description} onChangeText={set('description')} multiline hint="A couple of sentences at least." />
       {toggle('safety_cert', 'Comes with a safety certificate (RWC)')}
-      {toggle('share_logbook', 'Show my Reggie service history')}
+      {toggle('share_logbook', 'Show my Reggie Alerts service history')}
       {flags.share_logbook ? toggle('share_costs', 'Include what I spent') : null}
       {toggle('show_plate', 'Show the number plate')}
       {toggle('show_phone', 'Show my phone number')}

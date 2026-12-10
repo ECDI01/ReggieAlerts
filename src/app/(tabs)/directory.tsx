@@ -13,7 +13,7 @@ function ListYourBusiness() {
   return (
     <Card style={{ backgroundColor: colors.charcoal, borderColor: colors.charcoal }}>
       <Text style={{ color: colors.white, fontWeight: '800', fontSize: 17 }}>Run a car business?</Text>
-      <P style={{ color: '#CCCCCC', marginVertical: space.sm }}>Get listed on Reggie and reach local drivers.</P>
+      <P style={{ color: '#CCCCCC', marginVertical: space.sm }}>Get listed on Reggie Alerts and reach local drivers.</P>
       <Button title="List your business" onPress={() => router.push('/business')} />
     </Card>
   );

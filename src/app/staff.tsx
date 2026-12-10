@@ -54,7 +54,7 @@ export default function Staff() {
     return (
       <View style={{ flex: 1, padding: space.lg, backgroundColor: colors.page }}>
         <Stack.Screen options={{ title: 'Staff dashboard' }} />
-        <Notice text="The staff dashboard is for Reggie staff only." />
+        <Notice text="The staff dashboard is for Reggie Alerts staff only." />
         <Button title="Back" kind="outline" onPress={() => router.back()} />
       </View>
     );

@@ -107,9 +107,9 @@ export default function VehicleDetail() {
 
       <Card style={v.stolen ? { borderColor: colors.danger, borderWidth: 2 } : undefined}>
         {v.photo ? <Image source={{ uri: v.photo }} style={{ width: '100%', height: 180, borderRadius: radius.md, marginBottom: space.md }} /> : null}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
-          <Plate text={`${v.rego} · ${v.state}`} />
-          <View style={{ flexDirection: 'row', gap: 6 }}>
+        <View style={{ alignItems: 'center', gap: 8 }}>
+          <Plate center text={`${v.rego} · ${v.state}`} />
+          <View style={{ flexDirection: 'row', gap: 6, justifyContent: 'center' }}>
             {v.stolen ? <Badge text="Stolen" kind="danger" /> : null}
             {v.verified ? <Badge text="Verified" kind="ok" /> : null}
           </View>

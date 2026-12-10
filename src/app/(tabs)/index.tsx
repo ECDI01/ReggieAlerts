@@ -71,16 +71,16 @@ export default function FindOwner() {
 
       {result && !matches.length ? (
         <Card>
-          <Plate text={`${result._rego} · ${result._state}`} />
+          <Plate center text={`${result._rego} · ${result._state}`} />
           <P style={{ marginTop: space.sm }}>
-            This plate isn't registered on Reggie in that state yet, so we can't reach the owner. If it's urgent, call 000 (or Policelink 131 444).
+            This plate isn't registered on Reggie Alerts in that state yet, so we can't reach the owner. If it's urgent, call 000 (or Policelink 131 444).
           </P>
         </Card>
       ) : null}
       {matches.map((v: any, i: number) => (
         <Card key={`${v.rego}-${v.state}-${i}`}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: space.sm, flexWrap: 'wrap' }}>
-            <Plate text={`${v.rego} · ${v.state}`} />
+          <Plate center text={`${v.rego} · ${v.state}`} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: space.sm, marginBottom: space.sm, flexWrap: 'wrap' }}>
             {v.stolen ? <Badge text="Reported stolen" kind="danger" /> : null}
             {v.demo ? <Badge text="Example" kind="warn" /> : null}
           </View>
@@ -129,11 +129,11 @@ export default function FindOwner() {
       ))}
       {result?.other_matches ? <P muted>Plates matched but not the details you typed.</P> : null}
 
-      <H2 style={{ marginTop: space.md }}>Around Reggie</H2>
+      <H2 style={{ marginTop: space.md }}>Around Reggie Alerts</H2>
       <View style={{ borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.line }}>
         <Row icon="warning-outline" title="Stolen vehicles" sub={mapOn(config, result) ? "See reported stolen cars and report sightings" : "See reported stolen cars and how to report a sighting"} onPress={() => router.push('/stolen')} />
         <Row icon="pricetags-outline" title="Cars for sale" sub="Browse cars with real service history" onPress={() => router.push('/sales')} />
-        <Row icon="shield-checkmark-outline" title="Check a logbook certificate" sub="Confirm a Reggie logbook is genuine" onPress={() => router.push('/verify')} />
+        <Row icon="shield-checkmark-outline" title="Check a logbook certificate" sub="Confirm a Reggie Alerts logbook is genuine" onPress={() => router.push('/verify')} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: space.lg }}>
         <Ionicons name="call-outline" size={16} color={colors.muted} />

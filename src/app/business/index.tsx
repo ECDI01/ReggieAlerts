@@ -150,7 +150,7 @@ export default function MyBusinesses() {
         <Notice key={i} kind="info" text={`Your claim for ${c.name ?? c.business ?? 'a business'} is being checked.`} />
       ))}
 
-      <H2 style={{ marginTop: space.md }}>{mine.length ? 'List another business' : 'List your business on Reggie'}</H2>
+      <H2 style={{ marginTop: space.md }}>{mine.length ? 'List another business' : 'List your business on Reggie Alerts'}</H2>
       <P muted style={{ marginBottom: space.md }}>
         Mechanics, tyres, detailers, towing, auto electricians and more. Get found by local drivers, take quote requests, and add to your customers' logbooks.
       </P>
@@ -158,7 +158,7 @@ export default function MyBusinesses() {
       {signedIn ? (
         <Button title="List my business" icon="add-circle" onPress={() => router.push('/business/apply')} />
       ) : (
-        <SignInPrompt icon="storefront-outline" title="Sign in to list your business" text="Your listing is linked to your Reggie account so you can manage it from the app." />
+        <SignInPrompt icon="storefront-outline" title="Sign in to list your business" text="Your listing is linked to your Reggie Alerts account so you can manage it from the app." />
       )}
       <P muted style={{ marginTop: space.md, fontSize: 13 }}>Already in the directory? Find your business in Services and tap "Claim this business".</P>
     </Screen>

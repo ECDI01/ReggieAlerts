@@ -79,7 +79,7 @@ export default function Safety() {
           />
         ) : null}
       </Card>
-      <P muted style={{ fontSize: 13 }}>If someone is using Reggie to harass or frighten you, contact police: 000 in an emergency, otherwise Policelink 131 444.</P>
+      <P muted style={{ fontSize: 13 }}>If someone is using Reggie Alerts to harass or frighten you, contact police: 000 in an emergency, otherwise Policelink 131 444.</P>
     </Screen>
   );
 }

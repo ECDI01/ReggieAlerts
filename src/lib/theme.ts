@@ -22,7 +22,8 @@ export const colors = {
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
-export const radius = { sm: 6, md: 10, lg: 14 };
+// Square corners everywhere (only number plates are rounded, and they set their own).
+export const radius = { sm: 0, md: 0, lg: 0 };
 export const font = { small: 13, body: 15, large: 17, title: 22, hero: 28 };
 
 /**

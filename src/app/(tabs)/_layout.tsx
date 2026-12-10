@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { useAuth } from '../../lib/auth';
+import { BottomNav } from '../../components/BottomNav';
 import { HeaderTitle } from '../../components/HeaderTitle';
 import { colors } from '../../lib/theme';
 
@@ -17,6 +18,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      tabBar={(props: any) => <BottomNav active={props.state.routes[props.state.index]?.name} onPress={(name) => props.navigation.navigate(name)} />}
       screenOptions={{
         headerStyle: { backgroundColor: colors.charcoal },
         headerTintColor: colors.white,

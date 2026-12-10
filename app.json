@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Reggie",
+    "name": "Reggie Alerts",
     "slug": "reggie",
-    "version": "1.1.3",
+    "version": "1.1.4",
     "scheme": "reggie",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -12,15 +12,15 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.reggiealerts.app",
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "Reggie uses your photos so you can add pictures of your car, receipts and logbook entries.",
-        "NSCameraUsageDescription": "Reggie uses the camera so you can photograph your car, receipts and logbook entries.",
-        "NSLocationWhenInUseUsageDescription": "Reggie uses your location to show where you saw a stolen car or where a car is, only when you choose to share it."
+        "NSPhotoLibraryUsageDescription": "Reggie Alerts uses your photos so you can add pictures of your car, receipts and logbook entries.",
+        "NSCameraUsageDescription": "Reggie Alerts uses the camera so you can photograph your car, receipts and logbook entries.",
+        "NSLocationWhenInUseUsageDescription": "Reggie Alerts uses your location to show where you saw a stolen car or where a car is, only when you choose to share it."
       },
-      "buildNumber": "15"
+      "buildNumber": "16"
     },
     "android": {
       "package": "com.reggiealerts.app",
-      "versionCode": 15,
+      "versionCode": 16,
       "adaptiveIcon": {
         "backgroundColor": "#0B0B0B",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -59,14 +59,14 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Reggie uses your photos so you can add pictures of your car, receipts and logbook entries.",
-          "cameraPermission": "Reggie uses the camera so you can photograph your car, receipts and logbook entries."
+          "photosPermission": "Reggie Alerts uses your photos so you can add pictures of your car, receipts and logbook entries.",
+          "cameraPermission": "Reggie Alerts uses the camera so you can photograph your car, receipts and logbook entries."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Reggie uses your location to show where you saw a stolen car or where a car is, only when you choose to share it."
+          "locationWhenInUsePermission": "Reggie Alerts uses your location to show where you saw a stolen car or where a car is, only when you choose to share it."
         }
       ],
       "expo-iap"

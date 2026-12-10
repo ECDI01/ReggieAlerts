@@ -39,7 +39,7 @@ export default function Register() {
 
   return (
     <Screen>
-      <H1>Join Reggie — it's free</H1>
+      <H1>Join Reggie Alerts — it's free</H1>
       <P muted style={{ marginBottom: space.lg }}>
         Add your cars so people can reach you, keep your logbook and reminders in one place, and get alerts.
       </P>
