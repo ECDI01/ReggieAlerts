@@ -6,7 +6,6 @@ import { Badge, Button, Card, H2, Loading, Notice, P, Plate, Row, Screen } from 
 import { api, errorText } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { cache } from '../../lib/cache';
-import { downloadAndShare } from '../../lib/download';
 import { money, niceDate } from '../../lib/helpers';
 import { useLoad } from '../../lib/useLoad';
 import { colors, radius, space } from '../../lib/theme';
@@ -41,16 +40,8 @@ export default function VehicleDetail() {
   const { logs, reminders, access, stats } = data;
   const pending = logs.filter((l: any) => l.status === 'pending');
 
-  const pdf = async () => {
-    setBusy('pdf');
-    try {
-      await downloadAndShare(`vehicles/${id}/logbook-pdf`, `Logbook-${v.rego}.pdf`);
-    } catch (e) {
-      setMsg({ kind: 'error', text: errorText(e) });
-    } finally {
-      setBusy('');
-    }
-  };
+  const pdf = () =>
+    router.push({ pathname: '/pdf', params: { path: `vehicles/${id}/logbook-pdf`, name: `Logbook-${v.rego}.pdf`, title: `Logbook ${v.rego}` } });
 
   const verify = async () => {
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
@@ -96,6 +87,23 @@ export default function VehicleDetail() {
     <Screen refreshing={refreshing} onRefresh={refresh}>
       <Stack.Screen options={{ title: [v.make, v.model].filter(Boolean).join(' ') || v.rego }} />
       {msg ? <Notice kind={msg.kind} text={msg.text} /> : null}
+
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.md }}>
+        {[
+          { key: 'fuel', title: 'Fuel', icon: 'water-outline', go: () => router.push({ pathname: '/vehicle/fuel', params: { vid: String(id) } }) },
+          { key: 'sell', title: 'Sell this car', icon: 'pricetag-outline', go: () => router.push({ pathname: '/vehicle/sell', params: { vid: String(id) } }) },
+          {
+            key: 'stolen',
+            title: v.stolen ? 'Stolen report' : 'Report stolen',
+            icon: v.stolen ? 'shield-checkmark-outline' : 'warning-outline',
+            go: () => router.push({ pathname: '/vehicle/stolen', params: { vid: String(id) } }),
+          },
+          { key: 'edit', title: 'Edit car details', icon: 'create-outline', go: () => router.push({ pathname: '/vehicle/form', params: { id: String(id) } }) },
+          ...(v.status !== 'active' ? [{ key: 'rego', title: 'Upload rego renewal', icon: 'document-attach-outline', go: verify }] : []),
+        ].map((b) => (
+          <Button key={b.key} style={{ flexBasis: '48%', flexGrow: 1, marginBottom: 0 }} title={b.title} icon={b.icon as any} kind={b.key === 'stolen' && !v.stolen ? 'danger' : 'dark'} onPress={b.go} />
+        ))}
+      </View>
 
       <Card style={v.stolen ? { borderColor: colors.danger, borderWidth: 2 } : undefined}>
         {v.photo ? <Image source={{ uri: v.photo }} style={{ width: '100%', height: 180, borderRadius: radius.md, marginBottom: space.md }} /> : null}
@@ -167,7 +175,7 @@ export default function VehicleDetail() {
         ))}
       </View>
       <Button title="Add logbook entry" kind="outline" icon="add" onPress={() => router.push({ pathname: '/vehicle/log-form', params: { vid: String(id) } })} />
-      <Button title="Download logbook PDF" kind="dark" icon="download-outline" busy={busy === 'pdf'} onPress={pdf} />
+      <Button title="View logbook PDF" kind="dark" icon="document-text-outline" onPress={pdf} />
 
       <H2 style={{ marginTop: space.lg }}>Reminders</H2>
       <View style={{ borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, marginBottom: space.md }}>
@@ -183,20 +191,6 @@ export default function VehicleDetail() {
         ))}
       </View>
       <Button title="Add reminder" kind="outline" icon="add" onPress={() => router.push({ pathname: '/vehicle/reminder', params: { vid: String(id) } })} />
-
-      <H2 style={{ marginTop: space.lg }}>More</H2>
-      <View style={{ borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, marginBottom: space.md }}>
-        <Row icon="water-outline" title="Fuel" sub="Fill-ups and running costs" onPress={() => router.push({ pathname: '/vehicle/fuel', params: { vid: String(id) } })} />
-        <Row icon="pricetag-outline" title="Sell this car" sub="List it with its Reggie service history" onPress={() => router.push({ pathname: '/vehicle/sell', params: { vid: String(id) } })} />
-        <Row
-          icon={v.stolen ? 'shield-checkmark-outline' : 'warning-outline'}
-          title={v.stolen ? 'Stolen report' : 'Report stolen'}
-          sub={v.stolen ? 'Update the report or mark it found' : 'Alert people to look out for it'}
-          onPress={() => router.push({ pathname: '/vehicle/stolen', params: { vid: String(id) } })}
-        />
-        {!v.verified ? <Row icon="checkmark-done-outline" title={v.status !== 'active' ? 'Upload rego renewal' : 'Get a Verified badge'} sub="Photo of your latest rego renewal" onPress={verify} /> : null}
-        <Row icon="create-outline" title="Edit car details" onPress={() => router.push({ pathname: '/vehicle/form', params: { id: String(id) } })} />
-      </View>
 
       {access.some((a: any) => a.status === 'approved') ? (
         <>

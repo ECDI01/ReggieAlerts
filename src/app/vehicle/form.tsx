@@ -1,8 +1,8 @@
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, Image, Switch, Text, View } from 'react-native';
-import { Button, Choice, Field, Label, Notice, Screen } from '../../components/ui';
+import { Alert, Image, Text, View } from 'react-native';
+import { Button, Choice, Field, Label, Notice, Screen, Toggle } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { STATES_FALLBACK, toOptions } from '../../lib/helpers';
@@ -104,11 +104,11 @@ export default function VehicleForm() {
       <Button title={photo || v?.photo ? 'Change photo' : 'Add a photo (optional)'} kind="outline" icon="camera-outline" onPress={choosePhoto} />
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm }}>
         <Text style={{ flex: 1, fontSize: 15, color: colors.text }}>Show my first name to people who search this plate</Text>
-        <Switch value={showName} onValueChange={setShowName} trackColor={{ true: colors.magenta }} />
+        <Toggle value={showName} onValueChange={setShowName} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm, marginBottom: space.md }}>
         <Text style={{ flex: 1, fontSize: 15, color: colors.text }}>Show my phone number</Text>
-        <Switch value={showPhone} onValueChange={setShowPhone} trackColor={{ true: colors.magenta }} />
+        <Toggle value={showPhone} onValueChange={setShowPhone} />
       </View>
       {error ? <Notice text={error} /> : null}
       <Button title={id ? 'Save changes' : 'Add car'} onPress={save} busy={busy} disabled={!id && (!f.rego || !f.make || !f.colour)} />

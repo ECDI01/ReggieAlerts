@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { Button, Choice, Field, Label, Notice, Screen } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
+import { toIsoDate } from '../../lib/helpers';
 
 const QUICK = ['Rego renewal', 'Service', 'Insurance', 'Tyres', 'Safety certificate'];
 
@@ -17,7 +18,7 @@ export default function ReminderForm() {
     setBusy(true);
     setError(null);
     try {
-      await api.post(`vehicles/${vid}/reminders`, f);
+      await api.post(`vehicles/${vid}/reminders`, { ...f, due_date: toIsoDate(f.due_date) });
       router.back();
     } catch (e) {
       setError(errorText(e));
@@ -32,7 +33,7 @@ export default function ReminderForm() {
       <Label>What for?</Label>
       <Choice options={QUICK.map((q) => ({ value: q, label: q }))} value={f.title} onChange={set('title')} />
       <Field label="Name" value={f.title} onChangeText={set('title')} placeholder="e.g. Rego renewal" />
-      <Field label="Due date" value={f.due_date} onChangeText={set('due_date')} placeholder="YYYY-MM-DD" />
+      <Field label="Due date" value={f.due_date} onChangeText={set('due_date')} placeholder="DD-MM-YYYY" />
       <Field label="Or due at odometer (km)" value={f.due_odometer} onChangeText={set('due_odometer')} keyboardType="number-pad" />
       <Label>Repeat</Label>
       <Choice

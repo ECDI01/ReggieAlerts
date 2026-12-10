@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, Field, H2, Loading, Notice, P, Screen } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { ago, niceDate } from '../../lib/helpers';
+import { ago, niceDate, toIsoDate } from '../../lib/helpers';
 import { currentPosition } from '../../lib/location';
 import { useLoad } from '../../lib/useLoad';
 import { colors, radius, space } from '../../lib/theme';
@@ -58,7 +58,7 @@ export default function MyCarStolen() {
     ]);
 
   if (loading) return <Loading />;
-  const body = { ...f, police_ack: ack ? 1 : 0, lat: where?.lat, lng: where?.lng };
+  const body = { ...f, last_seen_at: toIsoDate(f.last_seen_at), police_ack: ack ? 1 : 0, lat: where?.lat, lng: where?.lng };
 
   return (
     <Screen>
@@ -106,7 +106,7 @@ export default function MyCarStolen() {
               <Text style={{ flex: 1, fontSize: 14, color: colors.text }}>I have reported it to police, or will do so now.</Text>
             </Pressable>
           ) : null}
-          <Field label="When was it last seen?" value={f.last_seen_at} onChangeText={set('last_seen_at')} placeholder="e.g. 2026-12-01 21:00" />
+          <Field label="When was it last seen?" value={f.last_seen_at} onChangeText={set('last_seen_at')} placeholder="e.g. 01-12-2026 21:00" />
           <Button title={where ? 'Location added ✓' : "I'm where it was taken from"} kind="outline" icon="locate" onPress={locate} />
           <Field label="Anything that helps identify it" value={f.notes} onChangeText={set('notes')} multiline placeholder="Dents, stickers, roof racks…" />
           <Button title="Report stolen" kind="danger" icon="warning" busy={busy} disabled={!f.police_ref && !ack} onPress={() => call(`vehicles/${vid}/stolen`, body)} />

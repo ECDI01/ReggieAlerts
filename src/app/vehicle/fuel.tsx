@@ -1,9 +1,9 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, Switch, Text, View } from 'react-native';
-import { Button, Card, Field, H2, Loading, Notice, Row, Screen } from '../../components/ui';
+import { Alert, Text, View } from 'react-native';
+import { Button, Card, Field, H2, Loading, Notice, Row, Screen, Toggle } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
-import { money, niceDate, today } from '../../lib/helpers';
+import { money, niceDate, toIsoDate, today } from '../../lib/helpers';
 import { useLoad } from '../../lib/useLoad';
 import { colors, radius, space } from '../../lib/theme';
 
@@ -21,7 +21,7 @@ export default function Fuel() {
     setBusy(true);
     setMsg(null);
     try {
-      await api.post(`vehicles/${vid}/fuel`, { ...f, full: full ? 1 : 0 });
+      await api.post(`vehicles/${vid}/fuel`, { ...f, date: toIsoDate(f.date), full: full ? 1 : 0 });
       setF({ date: today(), litres: '', cost: '', odometer: '' });
       reload();
     } catch (e) {
@@ -42,7 +42,7 @@ export default function Fuel() {
       <Stack.Screen options={{ title: 'Fuel' }} />
       <Card>
         <H2>Add a fill-up</H2>
-        <Field label="Date" value={f.date} onChangeText={set('date')} placeholder="YYYY-MM-DD" />
+        <Field label="Date" value={f.date} onChangeText={set('date')} placeholder="DD-MM-YYYY" />
         <Field label="Odometer (km)" value={f.odometer} onChangeText={set('odometer')} keyboardType="number-pad" />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}><Field label="Litres" value={f.litres} onChangeText={set('litres')} keyboardType="decimal-pad" /></View>
@@ -50,7 +50,7 @@ export default function Fuel() {
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: space.md }}>
           <Text style={{ flex: 1, fontSize: 15, color: colors.text }}>Filled the tank (for fuel economy)</Text>
-          <Switch value={full} onValueChange={setFull} trackColor={{ true: colors.magenta }} />
+          <Toggle value={full} onValueChange={setFull} />
         </View>
         {msg ? <Notice text={msg} /> : null}
         <Button title="Save fill-up" onPress={add} busy={busy} disabled={!f.odometer || !f.litres} />

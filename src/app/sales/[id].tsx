@@ -4,7 +4,6 @@ import { Dimensions, Image, Linking, ScrollView, Text, View } from 'react-native
 import { Badge, Button, Card, Choice, Field, H2, Loading, Notice, P, Screen } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { downloadAndShare } from '../../lib/download';
 import { niceDate } from '../../lib/helpers';
 import { useLoad } from '../../lib/useLoad';
 import { colors, space } from '../../lib/theme';
@@ -76,16 +75,8 @@ export default function SaleListing() {
     }
   };
 
-  const logbookPdf = async () => {
-    setBusy('pdf');
-    try {
-      await downloadAndShare(`sales/${id}/logbook-pdf`, `Service-history-${id}.pdf`);
-    } catch (e) {
-      setMsg({ kind: 'error', text: errorText(e) });
-    } finally {
-      setBusy('');
-    }
-  };
+  const logbookPdf = () =>
+    router.push({ pathname: '/pdf', params: { path: `sales/${id}/logbook-pdf`, name: `Service-history-${id}.pdf`, title: 'Service history' } });
 
   return (
     <Screen padded={false}>
@@ -130,7 +121,7 @@ export default function SaleListing() {
               {c.logbook.last ? `, last ${niceDate(c.logbook.last)}` : ''}
               {c.logbook.last_odo ? ` at ${Number(c.logbook.last_odo).toLocaleString('en-AU')} km` : ''}
             </P>
-            <Button title="Download service history (PDF)" kind="dark" icon="document-text-outline" onPress={logbookPdf} busy={busy === 'pdf'} />
+            <Button title="View service history (PDF)" kind="dark" icon="document-text-outline" onPress={logbookPdf} busy={busy === 'pdf'} />
           </Card>
         ) : null}
 

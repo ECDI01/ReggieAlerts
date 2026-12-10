@@ -61,6 +61,10 @@ export default function LogDetail() {
     setBusy(`f${i}`);
     try {
       const name = String(f.name || `file-${i + 1}`);
+      if (/\.pdf$/i.test(name)) {
+        router.push({ pathname: '/pdf', params: { path: `logs/${id}/file?f=${i}`, name, title: name } });
+        return;
+      }
       await downloadAndShare(`logs/${id}/file?f=${i}`, name, /\.pdf$/i.test(name) ? 'application/pdf' : 'image/jpeg');
     } catch (e) {
       setMsg({ kind: 'error', text: errorText(e) });

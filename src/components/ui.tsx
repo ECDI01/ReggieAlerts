@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
+  Switch,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -260,6 +261,20 @@ export function Select({
   );
 }
 
+/** On/off switch in the Reggie colours: red when on, grey when off, white knob. */
+export function Toggle({ value, onValueChange, accessibilityLabel }: { value: boolean; onValueChange: (v: boolean) => void; accessibilityLabel?: string }) {
+  return (
+    <Switch
+      value={value}
+      onValueChange={onValueChange}
+      accessibilityLabel={accessibilityLabel}
+      trackColor={{ true: colors.magenta, false: '#BDBDBD' }}
+      thumbColor={colors.white}
+      ios_backgroundColor="#BDBDBD"
+    />
+  );
+}
+
 export function Loading({ text }: { text?: string }) {
   return (
     <View style={{ padding: space.xxl, alignItems: 'center' }}>
@@ -360,9 +375,11 @@ export function PlateInput(props: React.ComponentProps<typeof TextInput>) {
           autoCapitalize="characters"
           autoCorrect={false}
           maxLength={10}
+          multiline={false}
+          numberOfLines={1}
           accessibilityLabel="Registration plate"
           {...props}
-          style={[{ fontSize: 44, fontWeight: '900', letterSpacing: 4, textAlign: 'center', color: colors.charcoal, padding: 0, includeFontPadding: false }, props.style]}
+          style={[{ width: '100%', minHeight: 48, fontSize: 32, fontWeight: '900', letterSpacing: 2, textAlign: 'center', color: colors.charcoal, paddingVertical: 4, paddingHorizontal: 0, includeFontPadding: false }, props.style]}
         />
       </View>
     </View>

@@ -1,11 +1,11 @@
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Image, ScrollView, Switch, Text, View } from 'react-native';
-import { Badge, Button, Card, Choice, Field, H2, Label, Loading, Notice, P, Screen } from '../../components/ui';
+import { Image, ScrollView, Text, View } from 'react-native';
+import { Badge, Button, Card, Choice, Field, H2, Label, Loading, Notice, P, Screen, Toggle } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { toOptions } from '../../lib/helpers';
+import { fromIsoMonth, toIsoMonth, toOptions } from '../../lib/helpers';
 import { colors, radius, space } from '../../lib/theme';
 
 type Photo = { id?: number; url: string; local?: ImagePicker.ImagePickerAsset };
@@ -44,7 +44,7 @@ export default function Sell() {
             postcode: l.postcode || '',
             description: l.description || '',
             phone: l.phone || '',
-            rego_expiry: l.rego_expiry || '',
+            rego_expiry: fromIsoMonth(l.rego_expiry || ''),
           });
           setFlags({ show_phone: !!l.show_phone, show_plate: !!l.show_plate, share_logbook: !!l.share_logbook, share_costs: !!l.share_costs, safety_cert: !!l.safety_cert });
           setPhotos((l.photos ?? []).map((p: any) => ({ id: p.id, url: p.url })));
@@ -73,7 +73,7 @@ export default function Sell() {
       const files = photos
         .filter((p) => p.local)
         .map((p, i) => ['photos[]', { uri: p.local!.uri, name: p.local!.fileName ?? `photo-${i + 1}.jpg`, type: p.local!.mimeType ?? 'image/jpeg' }] as [string, any]);
-      const r = await api.form(`vehicles/${vid}/sale`, { ...f, ...flags, keep, action }, files);
+      const r = await api.form(`vehicles/${vid}/sale`, { ...f, rego_expiry: toIsoMonth(f.rego_expiry), ...flags, keep, action }, files);
       setMsg({ kind: 'ok', text: r?.message ?? 'Saved.' });
       await load();
     } catch (e) {
@@ -101,7 +101,7 @@ export default function Sell() {
   const toggle = (k: keyof typeof flags, label: string) => (
     <View key={k} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6 }}>
       <Text style={{ flex: 1, fontSize: 15, color: colors.text }}>{label}</Text>
-      <Switch value={flags[k]} onValueChange={(v) => setFlags((p) => ({ ...p, [k]: v }))} trackColor={{ true: colors.magenta }} />
+      <Toggle value={flags[k]} onValueChange={(v) => setFlags((p) => ({ ...p, [k]: v }))} />
     </View>
   );
   const live = L && ['active', 'pending'].includes(L.status);
@@ -169,7 +169,7 @@ export default function Sell() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false}><Choice options={toOptions(opts.fuel)} value={f.fuel} onChange={set('fuel')} /></ScrollView>
         </>
       ) : null}
-      <Field label="Rego expires (optional)" value={f.rego_expiry} onChangeText={set('rego_expiry')} placeholder="YYYY-MM" />
+      <Field label="Rego expires (optional)" value={f.rego_expiry} onChangeText={set('rego_expiry')} placeholder="MM-YYYY" />
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 2 }}><Field label="Suburb" value={f.suburb} onChangeText={set('suburb')} /></View>
         <View style={{ flex: 1 }}><Field label="Postcode" value={f.postcode} onChangeText={set('postcode')} keyboardType="number-pad" maxLength={4} /></View>

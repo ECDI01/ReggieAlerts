@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { Button, Choice, Field, Label, Notice, P, Screen } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
-import { LOG_TYPES, today } from '../../lib/helpers';
+import { LOG_TYPES, toIsoDate, today } from '../../lib/helpers';
 
 /**
  * Add a logbook entry. Used by owners (goes straight in) and by businesses
@@ -29,7 +29,7 @@ export default function LogForm() {
     setError(null);
     try {
       const files = photos.map((p, i) => ['files[]', { uri: p.uri, name: p.fileName ?? `receipt-${i + 1}.jpg`, type: p.mimeType ?? 'image/jpeg' }] as [string, any]);
-      const r = await api.form(`vehicles/${vid}/logs`, { ...f, types: picked }, files);
+      const r = await api.form(`vehicles/${vid}/logs`, { ...f, date: toIsoDate(f.date), types: picked }, files);
       if (biz && r?.message) setError(null);
       router.back();
     } catch (e) {
@@ -45,7 +45,7 @@ export default function LogForm() {
       {biz ? <Notice kind="info" text="The owner gets a notification and the entry goes in their logbook once they accept it." /> : null}
       <Label>Type of work (choose all that apply)</Label>
       <Choice options={LOG_TYPES} value={picked} onChange={setPicked} multi />
-      <Field label="Date" value={f.date} onChangeText={set('date')} placeholder="YYYY-MM-DD" />
+      <Field label="Date" value={f.date} onChangeText={set('date')} placeholder="DD-MM-YYYY" />
       <Field label="Odometer (km)" value={f.odometer} onChangeText={set('odometer')} keyboardType="number-pad" />
       <Field label="Cost ($, optional)" value={f.cost} onChangeText={set('cost')} keyboardType="decimal-pad" />
       {!biz ? <Field label="Done by (optional)" value={f.provider} onChangeText={set('provider')} placeholder="The business, or yourself" /> : null}

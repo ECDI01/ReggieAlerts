@@ -84,10 +84,38 @@ export function directoryCategories(config: any) {
   return toOptions(config?.directory?.categories);
 }
 
-/** Today's date as YYYY-MM-DD on this phone. */
+/** Today's date as DD-MM-YYYY on this phone (how dates are shown and typed in the app). */
 export function today(): string {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+}
+
+/**
+ * A date typed as DD-MM-YYYY (or DD/MM/YYYY, D-M-YYYY) turned into YYYY-MM-DD for the website.
+ * Anything after the date (e.g. a time "21:00") is kept. Already-ISO or blank values pass through.
+ */
+export function toIsoDate(v: string): string {
+  const s = String(v ?? '').trim();
+  const m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(.*)$/);
+  if (!m) return s;
+  return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}${m[4]}`;
+}
+
+/** YYYY-MM-DD (from the website) shown as DD-MM-YYYY. */
+export function fromIsoDate(v: string): string {
+  const s = String(v ?? '').trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}${m[4]}` : s;
+}
+
+/** Month and year: "MM-YYYY" <-> "YYYY-MM". */
+export function toIsoMonth(v: string): string {
+  const m = String(v ?? '').trim().match(/^(\d{1,2})[-/.](\d{4})$/);
+  return m ? `${m[2]}-${m[1].padStart(2, '0')}` : String(v ?? '').trim();
+}
+export function fromIsoMonth(v: string): string {
+  const m = String(v ?? '').trim().match(/^(\d{4})-(\d{2})$/);
+  return m ? `${m[2]}-${m[1]}` : String(v ?? '').trim();
 }
 
 /** "2 hours ago" style times for message lists. */
