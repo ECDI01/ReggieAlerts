@@ -1,6 +1,6 @@
 import * as Device from 'expo-device';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Platform } from 'react-native';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Platform } from 'react-native';
 import { api, currentToken, loadToken, saveToken, setSignedOutHandler } from './api';
 import { applyTheme, colors } from './theme';
 
@@ -34,7 +34,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [me, setMe] = useState<Record<string, any> | null>(null);
 
+  const lastConfig = useRef(0);
   const reloadConfig = useCallback(async () => {
+    lastConfig.current = Date.now();
     try {
       const c = await api.get('app/config');
       applyTheme(c?.colours);
@@ -79,6 +81,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })();
     return () => setSignedOutHandler(null);
   }, [reloadConfig, refreshMe]);
+
+  // Coming back to the app re-reads the website's settings, so a theme
+  // changed in the WordPress dashboard shows without restarting the app.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active' && Date.now() - lastConfig.current > 30000) reloadConfig();
+    });
+    return () => sub.remove();
+  }, [reloadConfig]);
 
   const afterAuth = useCallback(
     async (res: any) => {

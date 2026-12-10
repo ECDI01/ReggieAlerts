@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Modal,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -165,6 +166,96 @@ export function Choice({
         );
       })}
     </View>
+  );
+}
+
+/**
+ * A drop-down: shows the chosen option on a button; tap it to pick from a list.
+ * kind="primary" fills the button with the theme colour (red in the Reggie theme).
+ */
+export function Select({
+  options,
+  value,
+  onChange,
+  title,
+  kind = 'light',
+  style,
+  accessibilityLabel,
+}: {
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (v: string) => void;
+  title?: string;
+  kind?: 'light' | 'primary';
+  style?: StyleProp<ViewStyle>;
+  accessibilityLabel?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const current = options.find((o) => o.value === value);
+  const fg = kind === 'primary' ? colors.white : colors.text;
+  return (
+    <>
+      <Pressable
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? title}
+        accessibilityHint="Opens a list to choose from"
+        style={({ pressed }) => [
+          {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            minHeight: 48,
+            paddingHorizontal: 14,
+            borderRadius: radius.md,
+            backgroundColor: kind === 'primary' ? colors.magenta : colors.white,
+            borderWidth: kind === 'primary' ? 0 : 1,
+            borderColor: colors.line,
+          },
+          pressed && { opacity: 0.85 },
+          style,
+        ]}
+      >
+        <Text style={{ color: fg, fontSize: 17, fontWeight: '800', letterSpacing: 0.5 }} numberOfLines={1}>
+          {current?.label ?? value}
+        </Text>
+        <Ionicons name="chevron-down" size={20} color={fg} />
+      </Pressable>
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: space.xl }} onPress={() => setOpen(false)}>
+          <Pressable style={{ backgroundColor: colors.white, borderRadius: radius.lg, maxHeight: '80%', overflow: 'hidden' }} onPress={() => {}}>
+            {title ? (
+              <Text style={{ fontSize: font.large, fontWeight: '800', color: colors.text, padding: space.lg, paddingBottom: space.sm }}>{title}</Text>
+            ) : null}
+            <ScrollView>
+              {options.map((o) => {
+                const on = o.value === value;
+                return (
+                  <Pressable
+                    key={o.value}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => {
+                      onChange(o.value);
+                      setOpen(false);
+                    }}
+                    style={({ pressed }) => [
+                      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, paddingHorizontal: space.lg, borderTopWidth: 1, borderTopColor: colors.line },
+                      on && { backgroundColor: colors.magentaTint },
+                      pressed && { backgroundColor: colors.page },
+                    ]}
+                  >
+                    <Text style={{ fontSize: font.body, fontWeight: on ? '800' : '600', color: on ? colors.magenta : colors.text }}>{o.label}</Text>
+                    {on ? <Ionicons name="checkmark" size={20} color={colors.magenta} /> : null}
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </>
   );
 }
 

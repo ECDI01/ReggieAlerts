@@ -1,12 +1,13 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
+import { Image } from 'react-native';
 import { HumanCheck } from '../components/HumanCheck';
 import { Button, Card, Choice, Field, Label, Notice, P, Plate, Screen } from '../components/ui';
 import { api, errorText } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { toOptions } from '../lib/helpers';
 import { currentPosition } from '../lib/location';
-import { space } from '../lib/theme';
+import { colors, radius, space } from '../lib/theme';
 
 const FALLBACK_TYPES = [
   { value: 'lights', label: 'Lights left on' },
@@ -17,7 +18,7 @@ const FALLBACK_TYPES = [
 ];
 
 export default function SendMessage() {
-  const { rego, state } = useLocalSearchParams<{ rego: string; state: string }>();
+  const { rego, state, photo, desc } = useLocalSearchParams<{ rego: string; state: string; photo?: string; desc?: string }>();
   const { config, signedIn, user } = useAuth();
   const types = config?.message_types ? toOptions(config.message_types) : FALLBACK_TYPES;
   const [type, setType] = useState(types[0]?.value ?? 'other');
@@ -71,7 +72,16 @@ export default function SendMessage() {
     <Screen>
       <Stack.Screen options={{ title: 'Message the owner' }} />
       <Card>
+        {photo ? (
+          <Image
+            source={{ uri: String(photo) }}
+            style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md, backgroundColor: colors.line, marginBottom: space.sm }}
+            resizeMode="cover"
+            accessibilityLabel={`Photo of ${desc || 'the car'}`}
+          />
+        ) : null}
         <Plate text={`${rego ?? ''} · ${state ?? ''}`} />
+        {desc ? <P style={{ fontWeight: '700', marginTop: space.sm }}>{desc}</P> : null}
         <P muted style={{ marginTop: space.sm }}>
           The owner never sees your contact details unless you choose to share them in your message.
         </P>

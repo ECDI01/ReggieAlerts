@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Linking, Text, TextInput, View } from 'react-native';
+import { Image, Linking, Text, TextInput, View } from 'react-native';
 import { Decor } from '../../components/Decor';
-import { Badge, Button, Card, Choice, H2, Notice, P, Plate, Row, Screen } from '../../components/ui';
+import { Badge, Button, Card, H2, Notice, P, Plate, Row, Screen, Select } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { STATES_FALLBACK, toOptions } from '../../lib/helpers';
@@ -13,7 +13,9 @@ export default function FindOwner() {
   const { config, user } = useAuth();
   const states = toOptions(config?.states?.length ? config.states : STATES_FALLBACK);
   const [rego, setRego] = useState('');
-  const [state, setState] = useState<string>(String(config?.default_state ?? states[0]?.value ?? 'QLD'));
+  // Starts on QLD (or the website's default state if QLD isn't offered).
+  const startState = states.some((o) => o.value === 'QLD') ? 'QLD' : String(config?.default_state ?? states[0]?.value ?? 'QLD');
+  const [state, setState] = useState<string>(startState);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<any>(null);
@@ -49,7 +51,17 @@ export default function FindOwner() {
           Lights left on, blocking a driveway, damage, or something worse — type the plate and send the owner a message.
           Their details stay private.
         </Text>
-        <View>
+        <View style={{ flexDirection: 'row', gap: space.sm, marginBottom: space.md }}>
+        <Select
+          options={states}
+          value={state}
+          onChange={setState}
+          title="Which state is the plate from?"
+          accessibilityLabel={`State: ${state}`}
+          kind="primary"
+          style={{ minWidth: 96 }}
+        />
+        <View style={{ flex: 1 }}>
         <TextInput
           value={rego}
           onChangeText={(t) => setRego(t.toUpperCase())}
@@ -66,14 +78,13 @@ export default function FindOwner() {
             fontWeight: '800',
             letterSpacing: 3,
             textAlign: 'center',
-            paddingVertical: 12,
-            marginBottom: space.md,
+            paddingVertical: 10,
             color: colors.charcoal,
           }}
         />
         <Decor spot="plate" width={58} height={50} style={{ top: -22, left: -18 }} />
         </View>
-        <Choice options={states} value={state} onChange={setState} />
+        </View>
         <Button title="Look up plate" icon="search" onPress={search} busy={busy} />
       </View>
 
@@ -94,6 +105,14 @@ export default function FindOwner() {
             {v.stolen ? <Badge text="Reported stolen" kind="danger" /> : null}
             {v.demo ? <Badge text="Example" kind="warn" /> : null}
           </View>
+          {v.photo ? (
+            <Image
+              source={{ uri: String(v.photo) }}
+              style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md, backgroundColor: colors.line, marginBottom: space.sm }}
+              resizeMode="cover"
+              accessibilityLabel={`Photo of ${[v.colour, v.make, v.model].filter(Boolean).join(' ') || 'the car'}`}
+            />
+          ) : null}
           <P style={{ fontWeight: '700' }}>{[v.year, v.colour, v.make, v.model].filter(Boolean).join(' ')}</P>
           {Array.isArray(v.features) && v.features.length ? <P muted>{v.features.join(' · ')}</P> : null}
           {v.owner_name ? <P muted>Owner: {v.owner_name}</P> : null}
@@ -108,7 +127,12 @@ export default function FindOwner() {
             title="Message the owner"
             kind={v.stolen ? 'outline' : 'primary'}
             icon="chatbubble-ellipses"
-            onPress={() => router.push({ pathname: '/message', params: { rego: v.rego, state: v.state } })}
+            onPress={() =>
+              router.push({
+                pathname: '/message',
+                params: { rego: v.rego, state: v.state, photo: v.photo ? String(v.photo) : '', desc: [v.year, v.colour, v.make, v.model].filter(Boolean).join(' ') },
+              })
+            }
           />
           {v.owner_phone ? <Button title={`Call the owner (${v.owner_phone})`} kind="plain" icon="call-outline" onPress={() => Linking.openURL(`tel:${String(v.owner_phone).replace(/\s+/g, '')}`)} /> : null}
         </Card>
