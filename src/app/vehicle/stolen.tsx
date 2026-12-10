@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, Text, View } from 'react-native';
 import { Map } from '../../components/Map';
+import { mapOn } from '../../lib/police';
 import { hasTrack, trackOf } from '../../lib/track';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, Field, H2, Loading, Notice, P, Screen } from '../../components/ui';
@@ -15,7 +16,7 @@ import { colors, radius, space } from '../../lib/theme';
 /** Report my car stolen, update the report, or close it. */
 export default function MyCarStolen() {
   const { vid } = useLocalSearchParams<{ vid: string }>();
-  const { refreshMe } = useAuth();
+  const { refreshMe, config } = useAuth();
   const { data, loading, reload } = useLoad(() => api.get(`vehicles/${vid}/stolen`), [vid]);
   const report = data?.report ?? null;
   const [f, setF] = useState({ police_ref: '', notes: '', last_seen_at: '' });
@@ -74,7 +75,7 @@ export default function MyCarStolen() {
           {hasTrack(report) ? (
             <Card>
               <H2>{(report.sightings ?? []).length ? `Sightings (${report.sightings.length})` : 'Last known location'}</H2>
-              <Map {...trackOf(report, 'mine', 'Your car')} height={260} style={{ marginTop: space.sm, marginBottom: space.sm }} />
+              {mapOn(config) ? <Map {...trackOf(report, 'mine', 'Your car')} height={260} style={{ marginTop: space.sm, marginBottom: space.sm }} /> : null}
               {(report.sightings ?? []).map((s: any, i: number) => (
                 <View key={s.id} style={{ flexDirection: 'row', gap: space.sm, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
                   <View style={{ width: 14, height: 14, borderRadius: 7, marginTop: 3, backgroundColor: '#0B0B0B', borderWidth: i ? 0 : 3, borderColor: colors.magenta }} />

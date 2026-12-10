@@ -45,6 +45,15 @@ export default function More() {
         )}
       </View>
 
+      {user?.staff ? (
+        <>
+          <H2>Staff</H2>
+          <Group>
+            <Row icon="briefcase-outline" title="Staff dashboard" sub="Members, listings, stolen reports, messages and every staff page" onPress={() => router.push('/staff')} />
+          </Group>
+        </>
+      ) : null}
+
       <Group>
         <Row icon="storefront-outline" title={hasBiz ? 'My business' : 'List your business'} sub={hasBiz ? 'Your listing, payment and enquiries' : 'Get found by local drivers'} onPress={() => router.push('/business')} />
         {me?.user?.is_mech ? <Row icon="document-text-outline" title="Customer logbooks" sub="Add services to your customers' logbooks" onPress={() => router.push('/business/logbooks')} /> : null}

@@ -15,6 +15,15 @@ export function stolenSettings(config: any) {
   };
 }
 
+/**
+ * Is the stolen map on? Off if the website's settings say so, or if a website
+ * answer (stolen list, plate search) says so: whichever is newest wins off.
+ */
+export function mapOn(config: any, answer?: any) {
+  if (answer && (answer.map === false || answer.stolen_map === false)) return false;
+  return stolenSettings(config).map;
+}
+
 export function callPolice(config: any) {
   const p = stolenSettings(config);
   return Linking.openURL(`tel:${p.tel}`);

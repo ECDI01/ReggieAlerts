@@ -101,7 +101,7 @@ export default function VehicleDetail() {
           { key: 'edit', title: 'Edit car details', icon: 'create-outline', go: () => router.push({ pathname: '/vehicle/form', params: { id: String(id) } }) },
           ...(v.status !== 'active' ? [{ key: 'rego', title: 'Upload rego renewal', icon: 'document-attach-outline', go: verify }] : []),
         ].map((b) => (
-          <Button key={b.key} style={{ flexBasis: '48%', flexGrow: 1, marginBottom: 0 }} title={b.title} icon={b.icon as any} kind={b.key === 'stolen' && !v.stolen ? 'danger' : 'dark'} onPress={b.go} />
+          <Button key={b.key} style={{ flexBasis: '48%', flexGrow: 1, marginBottom: 0, paddingHorizontal: space.sm }} compact title={b.title} icon={b.icon as any} kind={b.key === 'stolen' && !v.stolen ? 'danger' : 'dark'} onPress={b.go} />
         ))}
       </View>
 

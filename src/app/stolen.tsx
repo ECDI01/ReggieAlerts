@@ -9,7 +9,7 @@ import { useAuth } from '../lib/auth';
 import { ago, niceDate } from '../lib/helpers';
 import { hasTrack, trackOf } from '../lib/track';
 import { currentPosition } from '../lib/location';
-import { callPolice, stolenSettings } from '../lib/police';
+import { callPolice, mapOn, stolenSettings } from '../lib/police';
 import { useLoad } from '../lib/useLoad';
 import { colors, radius, space } from '../lib/theme';
 
@@ -78,7 +78,7 @@ export default function StolenList() {
 
   // Map switched off on the website: details and police report number only; sightings go to police by phone.
   const police = stolenSettings(config);
-  if (!police.map) {
+  if (!mapOn(config, data)) {
     return (
       <Screen refreshing={refreshing} onRefresh={refresh}>
         <Stack.Screen options={{ title: 'Stolen vehicles' }} />
@@ -106,7 +106,7 @@ export default function StolenList() {
             {Array.isArray(v.features) && v.features.length ? <P muted>{v.features.join(' · ')}</P> : null}
             {v.notes ? <P style={{ marginTop: 6 }}>{v.notes}</P> : null}
             <View style={{ height: space.sm }} />
-            <Button title={`Report a sighting: call ${police.label} ${police.show}`} kind="danger" icon="call" onPress={() => callPolice(config)} />
+            <Button title="Report a sighting" kind="danger" icon="call" onPress={() => callPolice(config)} />
           </Card>
         ))}
       </Screen>

@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { Map } from '../../../components/Map';
+import { mapOn } from '../../../lib/police';
 import { Badge, Button, Card, Field, H2, Notice, P, Screen } from '../../../components/ui';
 import { api, errorText } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth';
@@ -12,7 +13,7 @@ import { space } from '../../../lib/theme';
 /** One message about a car, with Fake report / Report abuse / Delete. */
 export default function CarMessage() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { refreshMe } = useAuth();
+  const { refreshMe, config } = useAuth();
   const [m, setM] = useState<any>(cache.get(`carmsg-${id}`) ?? null);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [mode, setMode] = useState<'' | 'fake' | 'flag'>('');
@@ -71,7 +72,7 @@ export default function CarMessage() {
         <P muted style={{ marginTop: 6 }}>{t.member ? 'Registered member' : 'Anonymous sender'}</P>
         {t.to_you_30d > 1 ? <P muted>{t.to_you_30d} messages from this sender to you in 30 days</P> : null}
         {t.others_fake ? <Notice kind="warn" text="Other owners have marked this sender's messages as fake." /> : null}
-        {m.lat !== null && m.lat !== undefined ? (
+        {mapOn(config) && m.lat !== null && m.lat !== undefined ? (
           <>
             <P style={{ marginTop: space.md, fontWeight: '700' }}>Where they were</P>
             <Map markers={[{ id: 'm', lat: Number(m.lat), lng: Number(m.lng), title: 'Where the message was sent from', kind: 'last' }]} height={200} style={{ marginTop: space.xs }} />

@@ -82,6 +82,7 @@ export function Button({
   disabled,
   icon,
   style,
+  compact,
 }: {
   title: string;
   onPress: () => void;
@@ -90,6 +91,8 @@ export function Button({
   disabled?: boolean;
   icon?: IconName;
   style?: StyleProp<ViewStyle>;
+  /** Smaller text kept on one line (for buttons side by side). */
+  compact?: boolean;
 }) {
   const bg =
     kind === 'primary' ? colors.magenta : kind === 'dark' ? colors.charcoal : kind === 'danger' ? colors.danger : 'transparent';
@@ -111,9 +114,16 @@ export function Button({
       {busy ? (
         <ActivityIndicator color={fg} />
       ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          {icon ? <Ionicons name={icon} size={18} color={fg} /> : null}
-          <Text style={[s.buttonText, { color: fg }]}>{title}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: compact ? 6 : 8, maxWidth: '100%' }}>
+          {icon ? <Ionicons name={icon} size={compact ? 16 : 18} color={fg} /> : null}
+          <Text
+            style={[s.buttonText, { color: fg, textAlign: 'center', flexShrink: 1 }, compact && { fontSize: 13 }]}
+            numberOfLines={compact ? 1 : undefined}
+            adjustsFontSizeToFit={compact}
+            minimumFontScale={0.8}
+          >
+            {title}
+          </Text>
         </View>
       )}
     </Pressable>
