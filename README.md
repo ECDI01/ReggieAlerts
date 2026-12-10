@@ -1,11 +1,11 @@
-# Reggie app — version 1.1.1
+# Reggie app — version 1.1.2
 
 The Android (and later iPhone) app for Reggie. Built with Expo. It talks to the
 website through the app API added in plugin 4.0.0:
 `https://reggiealerts.com.au/wp-json/reggie/v1/`
 
 Member and business features only — staff and admin stay on the website.
-Needs plugin 4.4.10 or later.
+Needs plugin 4.4.11 or later.
 
 ## What's in it
 
@@ -36,6 +36,7 @@ by 1, for every build you upload to Google Play.
 - **iPhone:** every push runs *Build iPhone app*, which checks the iPhone app builds and saves a Simulator copy with the run. Installing on a real iPhone needs an Apple Developer account (Apple's rule); once there is one, the signing and TestFlight step gets added to `.github/workflows/build-ios.yml`.
 
 ## Changes
+- 1.1.2: Follows the website's stolen-map switch (`config.stolen`). When it's off: no map or sighting pins; the stolen list shows each car's details and police report number, and "Report a sighting" opens the phone's dialler with the police number ready (`src/lib/police.ts`). Same on plate search results for stolen cars.
 - 1.1.1: Opening screen shows the whole logo on every phone (Android gets its own image sized for its round splash area). Plate box text smaller so 8 characters fit. Dates are typed and shown as DD-MM-YYYY (sent to the website as YYYY-MM-DD). All on/off switches are red/white/grey. "Get a Verified badge" removed. Car actions (Fuel, Sell, Report stolen, Edit) are buttons above the car card. Logbook PDFs (and PDF receipts) open inside the app with a Download button (`src/app/pdf.tsx`).
 - 1.1.0: Business listing subscriptions through the App Store and Google Play (expo-iap, `src/lib/store.ts`); Stripe removed from the app (the website still uses it). Each purchase carries the listing's account ID and is checked by the website before it's finished. Restore purchase and Manage subscription buttons. Opening screen shows the logo with "Alerts" underneath. Every page heading has the Reggie logo to its left.
 - 1.0.10: Services: the service choice is a red drop-down, and the "Run a car business?" box sits third, under the second listing.

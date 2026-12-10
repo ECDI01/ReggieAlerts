@@ -9,6 +9,7 @@ import { useAuth } from '../lib/auth';
 import { ago, niceDate } from '../lib/helpers';
 import { hasTrack, trackOf } from '../lib/track';
 import { currentPosition } from '../lib/location';
+import { callPolice, stolenSettings } from '../lib/police';
 import { useLoad } from '../lib/useLoad';
 import { colors, radius, space } from '../lib/theme';
 
@@ -74,6 +75,43 @@ export default function StolenList() {
       setBusy(false);
     }
   };
+
+  // Map switched off on the website: details and police report number only; sightings go to police by phone.
+  const police = stolenSettings(config);
+  if (!police.map) {
+    return (
+      <Screen refreshing={refreshing} onRefresh={refresh}>
+        <Stack.Screen options={{ title: 'Stolen vehicles' }} />
+        <Notice
+          kind="warn"
+          text={`Never approach a stolen car or the people in it. If it's happening now, call 000. Otherwise call ${police.label} on ${police.show} and quote the police report number.`}
+        />
+        {loading ? <Loading /> : null}
+        {error ? <Notice text={error} onRetry={reload} /> : null}
+        {!loading && !error && items.length === 0 ? <Empty icon="shield-checkmark-outline" title="No stolen vehicles reported" /> : null}
+        {items.map((v) => (
+          <Card key={String(v.report_id)}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Plate text={`${v.rego} · ${v.state}`} />
+              {v.demo ? <Badge text="Example" kind="warn" /> : <Badge text="Stolen" kind="danger" />}
+            </View>
+            {v.photo ? <Image source={{ uri: v.photo }} style={{ width: '100%', height: 170, borderRadius: radius.md, marginTop: space.md }} /> : null}
+            <H2 style={{ marginTop: space.sm }}>{[v.year, v.colour, v.make, v.model].filter(Boolean).join(' ')}</H2>
+            <P muted>Reported stolen {niceDate(v.reported)}</P>
+            {v.police_ref ? (
+              <P style={{ marginTop: 6 }}>
+                Police report number: <P style={{ fontWeight: '800' }}>{String(v.police_ref)}</P>
+              </P>
+            ) : null}
+            {Array.isArray(v.features) && v.features.length ? <P muted>{v.features.join(' · ')}</P> : null}
+            {v.notes ? <P style={{ marginTop: 6 }}>{v.notes}</P> : null}
+            <View style={{ height: space.sm }} />
+            <Button title={`Report a sighting: call ${police.label} ${police.show}`} kind="danger" icon="call" onPress={() => callPolice(config)} />
+          </Card>
+        ))}
+      </Screen>
+    );
+  }
 
   return (
     <Screen refreshing={refreshing} onRefresh={refresh}>

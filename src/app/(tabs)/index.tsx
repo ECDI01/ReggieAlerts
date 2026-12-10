@@ -5,6 +5,7 @@ import { Image, Linking, Text, View } from 'react-native';
 import { Badge, Button, Card, H2, Notice, P, Plate, PlateInput, Row, Screen, Select } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { callPolice, stolenSettings } from '../../lib/police';
 import { STATES_FALLBACK, toOptions } from '../../lib/helpers';
 import { colors, radius, space } from '../../lib/theme';
 
@@ -95,11 +96,22 @@ export default function FindOwner() {
           {Array.isArray(v.features) && v.features.length ? <P muted>{v.features.join(' · ')}</P> : null}
           {v.owner_name ? <P muted>Owner: {v.owner_name}</P> : null}
           {v.stolen ? (
-            <Notice kind="warn" text="This vehicle has been reported stolen. Don't approach anyone. Report a sighting so the owner and police know where it is." />
+            <Notice
+              kind="warn"
+              text={
+                stolenSettings(config).map
+                  ? "This vehicle has been reported stolen. Don't approach anyone. Report a sighting so the owner and police know where it is."
+                  : `This vehicle has been reported stolen. Don't approach anyone. If it's happening now, call 000. Otherwise report it to police.${v.police_ref ? ` Police report number: ${v.police_ref}.` : ''}`
+              }
+            />
           ) : null}
           <View style={{ height: space.sm }} />
           {v.stolen && v.report_id ? (
-            <Button title="Report a sighting" icon="eye" onPress={() => router.push({ pathname: '/stolen', params: { sighting: String(v.report_id) } })} />
+            stolenSettings(config).map ? (
+              <Button title="Report a sighting" icon="eye" onPress={() => router.push({ pathname: '/stolen', params: { sighting: String(v.report_id) } })} />
+            ) : (
+              <Button title={`Report a sighting: call ${stolenSettings(config).label} ${stolenSettings(config).show}`} kind="danger" icon="call" onPress={() => callPolice(config)} />
+            )
           ) : null}
           <Button
             title="Message the owner"
@@ -119,7 +131,7 @@ export default function FindOwner() {
 
       <H2 style={{ marginTop: space.md }}>Around Reggie</H2>
       <View style={{ borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.line }}>
-        <Row icon="warning-outline" title="Stolen vehicles" sub="See reported stolen cars and report sightings" onPress={() => router.push('/stolen')} />
+        <Row icon="warning-outline" title="Stolen vehicles" sub={stolenSettings(config).map ? "See reported stolen cars and report sightings" : "See reported stolen cars and how to report a sighting"} onPress={() => router.push('/stolen')} />
         <Row icon="pricetags-outline" title="Cars for sale" sub="Browse cars with real service history" onPress={() => router.push('/sales')} />
         <Row icon="shield-checkmark-outline" title="Check a logbook certificate" sub="Confirm a Reggie logbook is genuine" onPress={() => router.push('/verify')} />
       </View>
