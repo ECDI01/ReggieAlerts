@@ -47,7 +47,7 @@ export default function FindOwner() {
         <Text style={{ color: colors.white, fontSize: 24, fontWeight: '800', paddingRight: config?.colours?.decor?.scene ? 64 : 0 }}>
           {user?.first_name ? `Hi ${user.first_name}.` : 'Need to reach a car owner?'}
         </Text>
-        <Text style={{ color: '#CFCFD6', fontSize: 15, marginTop: 6, marginBottom: space.lg }}>
+        <Text style={{ color: '#CCCCCC', fontSize: 15, marginTop: 6, marginBottom: space.lg }}>
           Lights left on, blocking a driveway, damage, or something worse — type the plate and send the owner a message.
           Their details stay private.
         </Text>
@@ -56,7 +56,7 @@ export default function FindOwner() {
           value={rego}
           onChangeText={(t) => setRego(t.toUpperCase())}
           placeholder="ABC123"
-          placeholderTextColor="#8A8A94"
+          placeholderTextColor="#8A8A8A"
           autoCapitalize="characters"
           autoCorrect={false}
           returnKeyType="search"

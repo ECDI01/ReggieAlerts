@@ -72,7 +72,7 @@ function Gate() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.charcoal, justifyContent: 'center', padding: space.xl }}>
         <Text style={{ color: colors.white, fontSize: 24, fontWeight: '800', marginBottom: space.md }}>Time to update Reggie</Text>
-        <Text style={{ color: '#CFCFD6', fontSize: 15, marginBottom: space.xl }}>
+        <Text style={{ color: '#CCCCCC', fontSize: 15, marginBottom: space.xl }}>
           This version of the app is too old to talk to the Reggie website. Please update to keep going.
         </Text>
         <Button title="Update the app" onPress={() => Linking.openURL(store)} />

@@ -23,14 +23,14 @@ export function OfferCard({ offer, cycle }: { offer: any; cycle: 'monthly' | 'an
           <Text style={{ fontSize: 15, fontWeight: '600' }}>{per}</Text>
         </Text>
         {standard > Number(now) ? (
-          <Text style={{ color: '#A0A0AA', fontSize: 16, textDecorationLine: 'line-through', marginBottom: 4 }}>
+          <Text style={{ color: '#A0A0A0', fontSize: 16, textDecorationLine: 'line-through', marginBottom: 4 }}>
             {money(standard)}
             {per}
           </Text>
         ) : null}
       </View>
       <Text style={{ color: colors.magenta, fontWeight: '800', marginTop: 6 }}>First {String(freeDays)} days free</Text>
-      <Text style={{ color: '#CFCFD6', marginTop: 4, fontSize: 13 }}>Price locked in while your listing stays active. Cancel any time.</Text>
+      <Text style={{ color: '#CCCCCC', marginTop: 4, fontSize: 13 }}>Price locked in while your listing stays active. Cancel any time.</Text>
     </View>
   );
 }

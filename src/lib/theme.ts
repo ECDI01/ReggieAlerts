@@ -1,24 +1,24 @@
-// Reggie colours: charcoal, red (the red in the logo), white.
+// Reggie colours: black, red (the red in the logo) and white only.
 // The site can override the red/charcoal through app/config (see useBrand in auth.tsx).
 export const colors = {
-  charcoal: '#26272B',
-  charcoalSoft: '#34363B',
-  charcoalLine: '#4A4D54',
+  charcoal: '#0B0B0B',
+  charcoalSoft: '#1C1C1C',
+  charcoalLine: '#333333',
   magenta: '#D50000', // Main red (named magenta for history).
   magentaDark: '#A80000',
-  magentaTint: '#FFEBE9',
-  accent: '#FF6B5E', // Accent text on dark backgrounds (theme "light").
+  magentaTint: '#F2F2F2',
+  accent: '#FF4D40', // Accent text on dark backgrounds (theme "light").
   white: '#FFFFFF',
-  page: '#F4F4F6',
-  line: '#E2E2E7',
-  text: '#1F1F23',
-  muted: '#6B6B76',
-  danger: '#C62828',
-  dangerTint: '#FDECEC',
-  ok: '#1E7B4A',
-  okTint: '#E6F4EC',
-  warn: '#A15C00',
-  warnTint: '#FFF4E0',
+  page: '#F4F4F4',
+  line: '#E2E2E2',
+  text: '#0B0B0B',
+  muted: '#666666',
+  danger: '#D50000',
+  dangerTint: '#FFEBE9',
+  ok: '#0B0B0B', // Success uses black, not green, to stay black, red and white.
+  okTint: '#F2F2F2',
+  warn: '#A80000',
+  warnTint: '#FFF5F5',
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };

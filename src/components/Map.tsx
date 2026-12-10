@@ -11,11 +11,12 @@ import { colors, radius } from '../lib/theme';
  * A map (OpenStreetMap, drawn with Leaflet, the same as the website).
  * No map account or key needed.
  *
- * - markers: pins (kind "stolen" is the theme colour, "sighting" is dark).
+ * - markers: "last" (or "stolen") is the Reggie eye: red ring, white ring, black centre,
+ *            like the dot in the logo. "sighting" is a small black dot.
  * - lines:   dashed routes, e.g. a stolen car's sightings in order.
  * - pick:    a pin the person can move. Tapping the map or dragging the pin calls onPick.
  */
-export type MapMarker = { id: string; lat: number; lng: number; title?: string; sub?: string; kind?: 'stolen' | 'sighting' };
+export type MapMarker = { id: string; lat: number; lng: number; title?: string; sub?: string; kind?: 'last' | 'stolen' | 'sighting' };
 export type MapLine = { points: [number, number][] };
 export type MapHandle = { setPick: (lat: number, lng: number) => void };
 
@@ -57,33 +58,33 @@ export const Map = forwardRef<MapHandle, Props>(function Map(
       pick: pick && valid(pick.lat, pick.lng) ? pick : null,
       picking: !!onPick,
       red: colors.magenta,
-      dark: colors.charcoal,
     };
     return `<!doctype html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<style>html,body,#m{margin:0;height:100%;background:#e8e8ea;font-family:-apple-system,Roboto,sans-serif}
-.pin{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+<style>html,body,#m{margin:0;height:100%;background:#e8e8e8;font-family:-apple-system,Roboto,sans-serif}
+.eye{box-sizing:border-box;border-radius:50%;background:#0b0b0b;box-shadow:inset 0 0 0 3px #fff,0 1px 5px rgba(0,0,0,.45)}.dot{box-sizing:border-box;border-radius:50%;background:#0b0b0b;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .leaflet-popup-content{margin:10px 12px;font-size:14px;line-height:1.35}.leaflet-popup-content b{font-size:15px}</style>
 </head><body><div id="m"></div><script>
 var D=${JSON.stringify(data).replace(/</g, '\\u003c')};
 function send(o){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(o));}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function icon(col,big){var s=big?28:22;return L.divIcon({className:'',html:'<div class="pin" style="background:'+col+';width:'+s+'px;height:'+s+'px"></div>',iconSize:[s,s],iconAnchor:[s/2,s+2],popupAnchor:[0,-s]});}
+function eye(s){return L.divIcon({className:'',html:'<div class="eye" style="width:'+s+'px;height:'+s+'px;border:'+Math.round(s/6)+'px solid '+D.red+'"></div>',iconSize:[s,s],iconAnchor:[s/2,s/2],popupAnchor:[0,-s/2]});}
+function dot(){return L.divIcon({className:'',html:'<div class="dot" style="width:14px;height:14px"></div>',iconSize:[14,14],iconAnchor:[7,7],popupAnchor:[0,-7]});}
 var map=L.map('m',{zoomControl:true,attributionControl:true}).setView([D.center.lat,D.center.lng],D.center.zoom||12);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
 var bounds=[];
-D.lines.forEach(function(p){L.polyline(p,{color:D.red,weight:3,opacity:.7,dashArray:'8 7'}).addTo(map);p.forEach(function(x){bounds.push(x);});});
+D.lines.forEach(function(p){L.polyline(p,{color:'#0b0b0b',weight:3,opacity:.75,dashArray:'8 7'}).addTo(map);p.forEach(function(x){bounds.push(x);});});
 D.markers.forEach(function(m){
-  var mk=L.marker([m.lat,m.lng],{icon:icon(m.kind==='sighting'?D.dark:D.red,m.kind!=='sighting')}).addTo(map);
+  var mk=L.marker([m.lat,m.lng],{icon:m.kind==='sighting'?dot():eye(30),zIndexOffset:m.kind==='sighting'?0:500}).addTo(map);
   if(m.title||m.sub)mk.bindPopup('<b>'+esc(m.title)+'</b>'+(m.sub?'<br>'+esc(m.sub):''));
   mk.on('click',function(){send({type:'marker',id:m.id});});
   bounds.push([m.lat,m.lng]);
 });
 var pin=null;
 window.setPick=function(lat,lng,pan){
-  if(!pin){pin=L.marker([lat,lng],{draggable:true,icon:icon(D.red,true),zIndexOffset:1000}).addTo(map);
+  if(!pin){pin=L.marker([lat,lng],{draggable:true,icon:eye(34),zIndexOffset:1000}).addTo(map);
     pin.on('dragend',function(){var p=pin.getLatLng();send({type:'pick',lat:p.lat,lng:p.lng});});}
   else pin.setLatLng([lat,lng]);
   if(pan)map.setView([lat,lng],Math.max(map.getZoom(),16));

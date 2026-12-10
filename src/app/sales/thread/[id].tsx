@@ -69,7 +69,7 @@ export default function SaleThread() {
               }}
             >
               <Text style={{ color: mine ? colors.white : colors.text, fontSize: 15 }}>{String(m.body ?? '')}</Text>
-              <Text style={{ color: mine ? '#FFD6EA' : colors.muted, fontSize: 11, marginTop: 4 }}>{ago(m.at)}</Text>
+              <Text style={{ color: mine ? 'rgba(255,255,255,0.75)' : colors.muted, fontSize: 11, marginTop: 4 }}>{ago(m.at)}</Text>
             </View>
           );
         })}

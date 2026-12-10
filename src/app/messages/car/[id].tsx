@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Alert, Linking } from 'react-native';
+import { Alert } from 'react-native';
+import { Map } from '../../../components/Map';
 import { Badge, Button, Card, Field, H2, Notice, P, Screen } from '../../../components/ui';
 import { api, errorText } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth';
@@ -71,7 +72,10 @@ export default function CarMessage() {
         {t.to_you_30d > 1 ? <P muted>{t.to_you_30d} messages from this sender to you in 30 days</P> : null}
         {t.others_fake ? <Notice kind="warn" text="Other owners have marked this sender's messages as fake." /> : null}
         {m.lat !== null && m.lat !== undefined ? (
-          <Button title="See where they were" kind="plain" icon="location-outline" onPress={() => Linking.openURL(`geo:${m.lat},${m.lng}?q=${m.lat},${m.lng}`)} />
+          <>
+            <P style={{ marginTop: space.md, fontWeight: '700' }}>Where they were</P>
+            <Map markers={[{ id: 'm', lat: Number(m.lat), lng: Number(m.lng), title: 'Where the message was sent from', kind: 'last' }]} height={200} style={{ marginTop: space.xs }} />
+          </>
         ) : null}
       </Card>
 

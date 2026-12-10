@@ -34,7 +34,7 @@ export default function More() {
         {signedIn ? (
           <>
             <Text style={{ color: colors.white, fontSize: 20, fontWeight: '800' }}>{String(user?.first_name ?? 'Your account')}</Text>
-            <Text style={{ color: '#CFCFD6', marginTop: 2 }}>{String(user?.email ?? '')}</Text>
+            <Text style={{ color: '#CCCCCC', marginTop: 2 }}>{String(user?.email ?? '')}</Text>
           </>
         ) : (
           <>

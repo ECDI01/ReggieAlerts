@@ -1,15 +1,16 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import React, { useMemo, useRef, useState } from 'react';
-import { Image, Linking, View } from 'react-native';
-import { Map, MapHandle, MapLine, MapMarker } from '../components/Map';
+import { Image, View } from 'react-native';
+import { Map, MapHandle } from '../components/Map';
 import { Badge, Button, Card, Empty, Field, H2, Label, Loading, Notice, P, Plate, Screen } from '../components/ui';
 import { api, errorText } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { ago, niceDate } from '../lib/helpers';
+import { hasTrack, trackOf } from '../lib/track';
 import { currentPosition } from '../lib/location';
 import { useLoad } from '../lib/useLoad';
-import { radius, space } from '../lib/theme';
+import { colors, radius, space } from '../lib/theme';
 
 /** Stolen vehicles, and reporting a sighting (needs where you saw it). */
 export default function StolenList() {
@@ -27,24 +28,12 @@ export default function StolenList() {
   const home = config?.map?.lat ? { lat: Number(config.map.lat), lng: Number(config.map.lng), zoom: Number(config.map.zoom) || 12 } : null;
   const has = (lat: any, lng: any) => lat !== null && lat !== undefined && lng !== null && lng !== undefined;
 
-  // Where each stolen car was last seen (or last known), and its trail of sightings.
+  // Every car's last-seen eye, earlier sightings and trail, for the big map.
   const { markers, lines } = useMemo(() => {
-    const mk: MapMarker[] = [];
-    const ln: MapLine[] = [];
-    for (const v of items) {
-      const desc = [v.year, v.colour, v.make, v.model].filter(Boolean).join(' ');
-      const seen: any[] = (v.sightings ?? []).filter((x: any) => has(x.lat, x.lng));
-      const last = seen[0];
-      if (last) mk.push({ id: String(v.report_id), lat: Number(last.lat), lng: Number(last.lng), title: `${v.rego} · ${v.state}`, sub: `${desc}\nLast seen ${ago(last.seen_at)}`, kind: 'stolen' });
-      else if (has(v.lat, v.lng)) mk.push({ id: String(v.report_id), lat: Number(v.lat), lng: Number(v.lng), title: `${v.rego} · ${v.state}`, sub: `${desc}\nLast known location`, kind: 'stolen' });
-      seen.slice(1).forEach((x: any) => mk.push({ id: `${v.report_id}-${x.id}`, lat: Number(x.lat), lng: Number(x.lng), title: `${v.rego} · ${v.state}`, sub: `Seen ${ago(x.seen_at)}`, kind: 'sighting' }));
-      const trail: [number, number][] = seen.map((x: any) => [Number(x.lat), Number(x.lng)] as [number, number]).reverse();
-      if (!seen.length && has(v.lat, v.lng)) trail.unshift([Number(v.lat), Number(v.lng)]);
-      else if (has(v.lat, v.lng)) trail.unshift([Number(v.lat), Number(v.lng)]);
-      if (trail.length > 1) ln.push({ points: trail });
-    }
-    return { markers: mk, lines: ln };
+    const all = items.map((v) => trackOf(v, String(v.report_id)));
+    return { markers: all.flatMap((t) => t.markers), lines: all.flatMap((t) => t.lines) };
   }, [items]);
+  const [shown, setShown] = useState<string | null>(null);
 
   const locate = async () => {
     const r = await currentPosition();
@@ -98,7 +87,7 @@ export default function StolenList() {
         <>
           <Map center={home} markers={markers} lines={lines} height={300} style={{ marginBottom: space.sm }} />
           <P muted style={{ fontSize: 13, marginBottom: space.md }}>
-            Big pins show where each car was last seen. Small dark pins and the dashed line show earlier sightings. Tap a pin for details.
+            The red circles show where each car was last seen. Small black dots and the dashed line show its earlier sightings. Tap one for details.
           </P>
         </>
       ) : null}
@@ -116,15 +105,35 @@ export default function StolenList() {
             <P muted>Reported {niceDate(v.reported)}{v.last_seen ? ` · last seen ${niceDate(v.last_seen)}` : ''}</P>
             {Array.isArray(v.features) && v.features.length ? <P muted>{v.features.join(' · ')}</P> : null}
             {v.notes ? <P style={{ marginTop: 6 }}>{v.notes}</P> : null}
-            {last ? (
+            {hasTrack(v) ? (
               <Button
-                title={`Last seen ${ago(last.seen_at)}: directions`}
+                title={shown === id ? 'Hide map' : last ? `Last seen ${ago(last.seen_at)}: show on map` : 'Last known location: show on map'}
                 kind="plain"
-                icon="location-outline"
-                onPress={() => Linking.openURL(`geo:${last.lat},${last.lng}?q=${last.lat},${last.lng}`)}
+                icon="map-outline"
+                onPress={() => setShown(shown === id ? null : id)}
               />
-            ) : v.lat !== null && v.lat !== undefined ? (
-              <Button title="Last known location: directions" kind="plain" icon="location-outline" onPress={() => Linking.openURL(`geo:${v.lat},${v.lng}?q=${v.lat},${v.lng}`)} />
+            ) : null}
+            {shown === id ? (
+              <>
+                <Map {...trackOf(v, id)} height={260} style={{ marginBottom: space.sm }} />
+                {(v.sightings ?? []).length ? (
+                  <>
+                    <Label>{`Sightings (${v.sightings.length})`}</Label>
+                    {v.sightings.map((x: any, i: number) => (
+                      <View key={x.id} style={{ flexDirection: 'row', gap: space.sm, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
+                        <View style={{ width: 14, height: 14, borderRadius: 7, marginTop: 3, backgroundColor: '#0B0B0B', borderWidth: i ? 0 : 3, borderColor: colors.magenta }} />
+                        <View style={{ flex: 1 }}>
+                          <P style={{ fontWeight: '700' }}>{i ? `Seen ${ago(x.seen_at)}` : `Last seen ${ago(x.seen_at)}`}</P>
+                          {x.note ? <P>{x.note}</P> : null}
+                          {x.photo ? <Image source={{ uri: x.photo }} style={{ width: '100%', height: 150, borderRadius: radius.md, marginTop: 4 }} /> : null}
+                        </View>
+                      </View>
+                    ))}
+                  </>
+                ) : (
+                  <P muted>No sightings yet. The circle is the last known location.</P>
+                )}
+              </>
             ) : null}
             <View style={{ height: space.sm }} />
             {open === id ? (

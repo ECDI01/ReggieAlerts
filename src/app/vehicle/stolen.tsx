@@ -1,6 +1,8 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Alert, Linking, Pressable, Text, View } from 'react-native';
+import { Alert, Image, Pressable, Text, View } from 'react-native';
+import { Map } from '../../components/Map';
+import { hasTrack, trackOf } from '../../lib/track';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, Field, H2, Loading, Notice, P, Screen } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
@@ -8,7 +10,7 @@ import { useAuth } from '../../lib/auth';
 import { ago, niceDate } from '../../lib/helpers';
 import { currentPosition } from '../../lib/location';
 import { useLoad } from '../../lib/useLoad';
-import { colors, space } from '../../lib/theme';
+import { colors, radius, space } from '../../lib/theme';
 
 /** Report my car stolen, update the report, or close it. */
 export default function MyCarStolen() {
@@ -69,14 +71,18 @@ export default function MyCarStolen() {
             <P muted>Reported {niceDate(report.created)}{report.last_seen ? ` · last seen ${niceDate(report.last_seen)}` : ''}</P>
             <P muted style={{ marginTop: space.sm }}>Every sighting goes to Messages and your phone.</P>
           </Card>
-          {(report.sightings ?? []).length ? (
+          {hasTrack(report) ? (
             <Card>
-              <H2>Sightings</H2>
-              {report.sightings.map((s: any) => (
-                <View key={s.id} style={{ paddingVertical: 6 }}>
-                  <P style={{ fontWeight: '700' }}>{ago(s.seen_at)}</P>
-                  {s.note ? <P>{s.note}</P> : null}
-                  <Button title="Open in maps" kind="plain" icon="location-outline" onPress={() => Linking.openURL(`geo:${s.lat},${s.lng}?q=${s.lat},${s.lng}`)} />
+              <H2>{(report.sightings ?? []).length ? `Sightings (${report.sightings.length})` : 'Last known location'}</H2>
+              <Map {...trackOf(report, 'mine', 'Your car')} height={260} style={{ marginTop: space.sm, marginBottom: space.sm }} />
+              {(report.sightings ?? []).map((s: any, i: number) => (
+                <View key={s.id} style={{ flexDirection: 'row', gap: space.sm, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
+                  <View style={{ width: 14, height: 14, borderRadius: 7, marginTop: 3, backgroundColor: '#0B0B0B', borderWidth: i ? 0 : 3, borderColor: colors.magenta }} />
+                  <View style={{ flex: 1 }}>
+                    <P style={{ fontWeight: '700' }}>{i ? `Seen ${ago(s.seen_at)}` : `Last seen ${ago(s.seen_at)}`}</P>
+                    {s.note ? <P>{s.note}</P> : null}
+                    {s.photo ? <Image source={{ uri: s.photo }} style={{ width: '100%', height: 150, borderRadius: radius.md, marginTop: 4 }} /> : null}
+                  </View>
                 </View>
               ))}
             </Card>

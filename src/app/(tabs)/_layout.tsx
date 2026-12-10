@@ -21,7 +21,7 @@ export default function TabsLayout() {
         headerTintColor: colors.white,
         headerTitleStyle: { fontWeight: '700' },
         tabBarActiveTintColor: colors.magenta,
-        tabBarInactiveTintColor: '#A0A0AA',
+        tabBarInactiveTintColor: '#A0A0A0',
         tabBarStyle: { backgroundColor: colors.charcoal, borderTopColor: colors.charcoalLine },
       }}
     >

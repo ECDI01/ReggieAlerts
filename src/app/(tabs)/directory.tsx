@@ -86,7 +86,7 @@ export default function Directory() {
       {!loading && page < pages ? <Button title="Show more" kind="outline" onPress={() => load(page + 1)} /> : null}
       <Card style={{ marginTop: space.lg, backgroundColor: colors.charcoal, borderColor: colors.charcoal }}>
         <Text style={{ color: colors.white, fontWeight: '800', fontSize: 17 }}>Run a car business?</Text>
-        <P style={{ color: '#CFCFD6', marginVertical: space.sm }}>Get listed on Reggie and reach local drivers.</P>
+        <P style={{ color: '#CCCCCC', marginVertical: space.sm }}>Get listed on Reggie and reach local drivers.</P>
         <Button title="List your business" onPress={() => router.push('/business')} />
       </Card>
     </Screen>
