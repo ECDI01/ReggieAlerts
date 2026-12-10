@@ -1,11 +1,11 @@
-# Reggie app — version 1.0.8
+# Reggie app — version 1.0.9
 
 The Android (and later iPhone) app for Reggie. Built with Expo. It talks to the
 website through the app API added in plugin 4.0.0:
 `https://reggiealerts.com.au/wp-json/reggie/v1/`
 
 Member and business features only — staff and admin stay on the website.
-Needs plugin 4.4.6 or later.
+Needs plugin 4.4.7 or later.
 
 ## What's in it
 
@@ -36,6 +36,7 @@ by 1, for every build you upload to Google Play.
 - **iPhone:** every push runs *Build iPhone app*, which checks the iPhone app builds and saves a Simulator copy with the run. Installing on a real iPhone needs an Apple Developer account (Apple's rule); once there is one, the signing and TestFlight step gets added to `.github/workflows/build-ios.yml`.
 
 ## Changes
+- 1.0.9: State drop-down text centred. The plate box looks like a real number plate (double black border, like the website). Plate search shows exact matches only (same plate, same state). Message the owner: "What's happening?" is a red drop-down with the new choices, each filling in ready-to-send wording; the "Add where I am" button is gone. The app always uses the Reggie black, red and white colours, with no other themes or seasonal decorations.
 - 1.0.8: Map pins: last seen is the Reggie eye (red ring, white ring, black centre); earlier sightings are small black dots on a dashed black line. "Last seen" / "Last known location" now open the Reggie map for that car with its list of sightings (no more Google Maps), and so do the owner's own stolen report and car messages. Colours are black, red and white only (success messages black instead of green, neutral greys).
 - 1.0.7: State drop-down moved back under the plate box (still red, still starts on QLD). Stolen vehicles now has a map: where each car was last seen, earlier sightings and the dashed trail between them. Reporting a sighting shows a map: tap where you saw it or use your location, and drag the pin to adjust. Maps are OpenStreetMap, the same as the website (`src/components/Map.tsx`, needs react-native-webview).
 - 1.0.6: Find screen: the state is a drop-down (red, starts on QLD) beside the plate box. Car photos show on search results and on the Message the owner screen when the owner has added one. The app re-reads the website's theme whenever it's opened, and redraws in the new colours if it changed.

@@ -1,9 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, Linking, Text, TextInput, View } from 'react-native';
-import { Decor } from '../../components/Decor';
-import { Badge, Button, Card, H2, Notice, P, Plate, Row, Screen, Select } from '../../components/ui';
+import { Image, Linking, Text, View } from 'react-native';
+import { Badge, Button, Card, H2, Notice, P, Plate, PlateInput, Row, Screen, Select } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { STATES_FALLBACK, toOptions } from '../../lib/helpers';
@@ -27,8 +26,8 @@ export default function FindOwner() {
     setError(null);
     setResult(null);
     try {
-      const r = await api.get('search', { rego: plate });
-      setResult({ ...r, _rego: plate });
+      const r = await api.get('search', { rego: plate, state });
+      setResult({ ...r, _rego: plate, _state: state });
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -36,44 +35,24 @@ export default function FindOwner() {
     }
   };
 
-  // The plate can be registered in more than one state; the chosen state comes first.
-  const matches: any[] = (result?.vehicles ?? []).slice().sort((a: any, b: any) => (a.state === state ? -1 : b.state === state ? 1 : 0));
+  // Exact matches only: same plate and the same state that was searched.
+  const norm = (t: any) => String(t ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const matches: any[] = (result?.vehicles ?? []).filter(
+    (v: any) => norm(v.rego) === norm(result?._rego) && String(v.state).toUpperCase() === String(result?._state).toUpperCase(),
+  );
 
   return (
     <Screen>
       <View style={{ backgroundColor: colors.charcoal, borderRadius: radius.lg, padding: space.xl, marginBottom: space.lg, overflow: 'hidden' }}>
-        <Decor spot="sky" width="100%" height="100%" style={{ top: 0, left: 0, opacity: 0.55 }} />
-        <Decor spot="scene" width={64} height={86} style={{ right: 8, top: 8 }} />
-        <Text style={{ color: colors.white, fontSize: 24, fontWeight: '800', paddingRight: config?.colours?.decor?.scene ? 64 : 0 }}>
+        <Text style={{ color: colors.white, fontSize: 24, fontWeight: '800', }}>
           {user?.first_name ? `Hi ${user.first_name}.` : 'Need to reach a car owner?'}
         </Text>
         <Text style={{ color: '#CCCCCC', fontSize: 15, marginTop: 6, marginBottom: space.lg }}>
           Lights left on, blocking a driveway, damage, or something worse — type the plate and send the owner a message.
           Their details stay private.
         </Text>
-        <View>
-        <TextInput
-          value={rego}
-          onChangeText={(t) => setRego(t.toUpperCase())}
-          placeholder="ABC123"
-          placeholderTextColor="#8A8A8A"
-          autoCapitalize="characters"
-          autoCorrect={false}
-          returnKeyType="search"
-          onSubmitEditing={search}
-          style={{
-            backgroundColor: colors.white,
-            borderRadius: radius.md,
-            fontSize: 26,
-            fontWeight: '800',
-            letterSpacing: 3,
-            textAlign: 'center',
-            paddingVertical: 12,
-            marginBottom: space.md,
-            color: colors.charcoal,
-          }}
-        />
-        <Decor spot="plate" width={58} height={50} style={{ top: -22, left: -18 }} />
+        <View style={{ marginBottom: space.md }}>
+          <PlateInput value={rego} onChangeText={(t) => setRego(t.toUpperCase())} placeholder="123ABC" returnKeyType="search" onSubmitEditing={search} />
         </View>
         <Select
           options={states}
@@ -91,9 +70,9 @@ export default function FindOwner() {
 
       {result && !matches.length ? (
         <Card>
-          <Plate text={result._rego} />
+          <Plate text={`${result._rego} · ${result._state}`} />
           <P style={{ marginTop: space.sm }}>
-            This plate isn't registered on Reggie yet, so we can't reach the owner. If it's urgent, call 000 (or Policelink 131 444).
+            This plate isn't registered on Reggie in that state yet, so we can't reach the owner. If it's urgent, call 000 (or Policelink 131 444).
           </P>
         </Card>
       ) : null}

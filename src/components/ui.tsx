@@ -217,7 +217,8 @@ export function Select({
           style,
         ]}
       >
-        <Text style={{ color: fg, fontSize: 17, fontWeight: '800', letterSpacing: 0.5 }} numberOfLines={1}>
+        <View style={{ width: 20 }} />
+        <Text style={{ flex: 1, textAlign: 'center', color: fg, fontSize: 17, fontWeight: '800', letterSpacing: 0.5 }} numberOfLines={1}>
           {current?.label ?? value}
         </Text>
         <Ionicons name="chevron-down" size={20} color={fg} />
@@ -325,10 +326,45 @@ export function Badge({ text, kind = 'dark' }: { text: string; kind?: 'dark' | '
   );
 }
 
+/** A number plate: white, with the double black border (outer edge, white gap, thin inner line) like the website. */
 export function Plate({ text }: { text: string }) {
   return (
-    <View style={[s.plate, { borderColor: colors.charcoal }]}>
-      <Text style={[s.plateText, { color: colors.charcoal }]}>{text}</Text>
+    <View style={{ alignSelf: 'flex-start', backgroundColor: colors.white, borderWidth: 2, borderColor: colors.charcoal, borderRadius: 7, padding: 2 }}>
+      <View style={{ borderWidth: 1.5, borderColor: colors.charcoal, borderRadius: 4, paddingHorizontal: 10, paddingVertical: 5 }}>
+        <Text style={[s.plateText, { color: colors.charcoal }]}>{text}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** The big plate-shaped box you type a rego into. */
+export function PlateInput(props: React.ComponentProps<typeof TextInput>) {
+  return (
+    <View
+      style={{
+        backgroundColor: colors.white,
+        borderWidth: 2,
+        borderColor: colors.charcoal,
+        borderRadius: 9,
+        padding: 3,
+        shadowColor: '#000',
+        shadowOpacity: 0.45,
+        shadowRadius: 14,
+        shadowOffset: { width: 0, height: 8 },
+        elevation: 10,
+      }}
+    >
+      <View style={{ borderWidth: 1.5, borderColor: colors.charcoal, borderRadius: 6, paddingVertical: 8, paddingHorizontal: 10 }}>
+        <TextInput
+          placeholderTextColor="#D4D5D9"
+          autoCapitalize="characters"
+          autoCorrect={false}
+          maxLength={10}
+          accessibilityLabel="Registration plate"
+          {...props}
+          style={[{ fontSize: 44, fontWeight: '900', letterSpacing: 4, textAlign: 'center', color: colors.charcoal, padding: 0, includeFontPadding: false }, props.style]}
+        />
+      </View>
     </View>
   );
 }

@@ -2,7 +2,7 @@ import * as Device from 'expo-device';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { api, currentToken, loadToken, saveToken, setSignedOutHandler } from './api';
-import { applyTheme, colors } from './theme';
+import { colors } from './theme';
 
 export type Config = Record<string, any>;
 export type User = Record<string, any>;
@@ -39,7 +39,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     lastConfig.current = Date.now();
     try {
       const c = await api.get('app/config');
-      applyTheme(c?.colours);
+      // The app always uses the Reggie black, red and white colours (no other themes).
       setConfig(c);
       setConfigError(null);
     } catch (e: any) {
@@ -159,13 +159,12 @@ export function useAuth(): AuthState {
   return ctx;
 }
 
-/** Brand colours, using the website's colours when app/config sends them. */
+/** Brand colours: always Reggie black, red and white. */
 export function useBrand() {
   const { config } = useAuth();
-  const c = config?.colours ?? config?.colors ?? {};
   return {
-    magenta: c.accent ?? c.magenta ?? c.primary ?? colors.magenta,
-    charcoal: c.dark ?? c.charcoal ?? c.secondary ?? colors.charcoal,
+    magenta: colors.magenta,
+    charcoal: colors.charcoal,
     name: config?.brand?.name ?? config?.brand ?? 'Reggie',
     logo: config?.logo ?? config?.brand?.logo ?? null,
   };

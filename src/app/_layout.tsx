@@ -80,13 +80,8 @@ function Gate() {
     );
   }
 
-  // When the website's theme changes, redraw every screen in the new colours.
-  const c = config?.colours ?? {};
-  const themeKey = [c.theme, c.primary, c.dark, c.light, c.tint].join('|');
-
   return (
     <Stack
-      key={themeKey}
       screenOptions={{
         headerStyle: { backgroundColor: colors.charcoal },
         headerTintColor: colors.white,

@@ -2,19 +2,21 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { Image } from 'react-native';
 import { HumanCheck } from '../components/HumanCheck';
-import { Button, Card, Choice, Field, Label, Notice, P, Plate, Screen } from '../components/ui';
+import { Button, Card, Field, Label, Notice, P, Plate, Screen, Select } from '../components/ui';
 import { api, errorText } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { toOptions } from '../lib/helpers';
-import { currentPosition } from '../lib/location';
 import { colors, radius, space } from '../lib/theme';
 
 const FALLBACK_TYPES = [
-  { value: 'lights', label: 'Lights left on' },
-  { value: 'blocking', label: 'Blocking access' },
-  { value: 'damage', label: 'Damage' },
-  { value: 'window', label: 'Window open' },
-  { value: 'other', label: 'Something else' },
+  { value: 'lightson', label: 'Lights left on' },
+  { value: 'tyre', label: 'You have a flat tyre' },
+  { value: 'window', label: 'Your window is down' },
+  { value: 'move', label: 'Please move your vehicle' },
+  { value: 'check', label: 'Please check your vehicle' },
+  { value: 'accident', label: 'I witnessed your accident' },
+  { value: 'damage', label: 'I witnessed damage to your vehicle' },
+  { value: 'other', label: 'Other reason - Please contact me' },
 ];
 
 export default function SendMessage() {
@@ -22,11 +24,12 @@ export default function SendMessage() {
   const { config, signedIn, user } = useAuth();
   const types = config?.message_types ? toOptions(config.message_types) : FALLBACK_TYPES;
   const [type, setType] = useState(types[0]?.value ?? 'other');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(() => String(config?.message_starters?.[types[0]?.value ?? ''] ?? ''));
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [where, setWhere] = useState<{ lat: number; lng: number } | null>(null);
-  const [locMsg, setLocMsg] = useState<string | null>(null);
+  const starters: Record<string, string> = config?.message_starters ?? {};
+  // Fill the message box with ready-to-send wording until the person types their own.
+  const [typed, setTyped] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | boolean>(false);
@@ -46,8 +49,6 @@ export default function SendMessage() {
         body: message,
         sender_name: signedIn ? String(user?.first_name ?? '') : name,
         sender_contact: signedIn ? '' : email,
-        lat: where?.lat,
-        lng: where?.lng,
         cf_token,
       });
       setSent(r?.message ?? true);
@@ -87,22 +88,31 @@ export default function SendMessage() {
         </P>
       </Card>
       <Label>What's happening?</Label>
-      <Choice options={types} value={type} onChange={setType} />
-      <Field label="Message" value={message} onChangeText={setMessage} multiline placeholder="e.g. Your headlights are on in the Woolworths car park, level 2." hint="At least 10 characters." />
-      <Button
-        title={where ? 'Location added ✓' : 'Add where I am (optional)'}
-        kind="outline"
-        icon="location-outline"
-        onPress={async () => {
-          const r = await currentPosition();
-          if ('error' in r) setLocMsg(r.error);
-          else {
-            setWhere(r);
-            setLocMsg(null);
+      <Select
+        options={types}
+        value={type}
+        onChange={(t) => {
+          setType(t);
+          if (!typed || !message.trim()) {
+            setMessage(String(starters[t] ?? ''));
+            setTyped(false);
           }
         }}
+        title="What's happening?"
+        kind="primary"
+        style={{ marginBottom: space.md }}
       />
-      {locMsg ? <Notice kind="warn" text={locMsg} /> : null}
+      <Field
+        label="Message"
+        value={message}
+        onChangeText={(t) => {
+          setMessage(t);
+          setTyped(true);
+        }}
+        multiline
+        placeholder="e.g. Your headlights are on in the Woolworths car park, level 2."
+        hint="At least 10 characters."
+      />
       {!signedIn ? (
         <>
           <Field label="Your first name (optional)" value={name} onChangeText={setName} />

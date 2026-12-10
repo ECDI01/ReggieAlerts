@@ -8,9 +8,12 @@ import { useAuth } from '../lib/auth';
  * plate = holly / eggs / party popper on the plate corner,
  * scene = Christmas tree / Easter bunny, sky = New Year fireworks.
  */
+const SHOW_DECOR = false;
+
 export function Decor({ spot, width, height, style }: { spot: 'plate' | 'scene' | 'sky'; width: number | string; height: number | string; style?: StyleProp<ViewStyle> }) {
   const { config } = useAuth();
-  const xml: string | undefined = config?.colours?.decor?.[spot];
+  // Seasonal decorations are off: the app keeps to the plain Reggie look.
+  const xml: string | undefined = SHOW_DECOR ? config?.colours?.decor?.[spot] : undefined;
   if (!xml) return null;
   return (
     <View pointerEvents="none" style={[{ position: 'absolute', width: width as any, height: height as any }, style]}>
