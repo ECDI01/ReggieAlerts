@@ -45,7 +45,7 @@ export default function More() {
         )}
       </View>
 
-      {user?.staff ? (
+      {user?.staff || user?.is_staff ? (
         <>
           <H2>Staff</H2>
           <Group>

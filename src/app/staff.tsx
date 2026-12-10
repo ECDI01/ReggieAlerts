@@ -17,6 +17,7 @@ const WV = WebView as unknown as React.ComponentType<any>;
  */
 export default function Staff() {
   const { user } = useAuth();
+  const isStaff = !!(user?.staff || user?.is_staff);
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [canBack, setCanBack] = useState(false);
@@ -34,8 +35,8 @@ export default function Staff() {
   }, []);
 
   useEffect(() => {
-    if (user?.staff) open();
-  }, [user?.staff, open]);
+    if (isStaff) open();
+  }, [isStaff, open]);
 
   // Android back button goes back a page inside the dashboard first.
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function Staff() {
     return () => sub.remove();
   }, [canBack]);
 
-  if (!user?.staff) {
+  if (!isStaff) {
     return (
       <View style={{ flex: 1, padding: space.lg, backgroundColor: colors.page }}>
         <Stack.Screen options={{ title: 'Staff dashboard' }} />
