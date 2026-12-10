@@ -1,4 +1,4 @@
-# Reggie Alerts app — version 1.1.4
+# Reggie Alerts app — version 1.1.5
 
 The Android (and later iPhone) app for Reggie. Built with Expo. It talks to the
 website through the app API added in plugin 4.0.0:
@@ -36,6 +36,7 @@ by 1, for every build you upload to Google Play.
 - **iPhone:** every push runs *Build iPhone app*, which checks the iPhone app builds and saves a Simulator copy with the run. Installing on a real iPhone needs an Apple Developer account (Apple's rule); once there is one, the signing and TestFlight step gets added to `.github/workflows/build-ios.yml`.
 
 ## Changes
+- 1.1.5: Fix: tapping the bottom menu on the five main screens closed the app (the tab bar tried to use a `navigation` object this router version doesn't pass). The menu now always moves with `router.navigate`. Tested on a web build: every tab, from main and inner screens, with no errors.
 - 1.1.4: Named Reggie Alerts. Fuel economy (km/L) and fuel price ($/L) graphs by day/week/month/year, current period red, previous grey (`src/lib/fuelStats.ts`, `src/components/LineChart.tsx`). Bottom menu on every screen (`src/components/BottomNav.tsx`). Cars for sale filters are compact drop-downs. Plates centred on search results and car pages, and always one line. Message sent screen: big centred tick, "Thanks for looking out for your community." Messages: red pills with the message type. Square corners everywhere except number plates.
 - 1.1.3: Staff dashboard for admins and staff (More > Staff): the website's staff menu and pages inside the app, opened with a one-time sign-in link (`src/app/staff.tsx`). Stolen map switch also follows the website's answers (stolen list, plate search), and hides every map (owner's sightings, message location) when off. "Report a sighting" button shows just those words with a phone icon. Car action buttons use smaller one-line centred text.
 - 1.1.2: Follows the website's stolen-map switch (`config.stolen`). When it's off: no map or sighting pins; the stolen list shows each car's details and police report number, and "Report a sighting" opens the phone's dialler with the police number ready (`src/lib/police.ts`). Same on plate search results for stolen cars.

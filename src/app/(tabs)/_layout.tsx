@@ -18,7 +18,9 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      tabBar={(props: any) => <BottomNav active={props.state.routes[props.state.index]?.name} onPress={(name) => props.navigation.navigate(name)} />}
+      // The menu works out which tab is showing and moves with router.navigate itself:
+      // this version of the router doesn't pass `navigation` to a custom tab bar.
+      tabBar={() => <BottomNav />}
       screenOptions={{
         headerStyle: { backgroundColor: colors.charcoal },
         headerTintColor: colors.white,
