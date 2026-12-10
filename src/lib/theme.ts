@@ -1,13 +1,13 @@
-// Reggie colours: charcoal, magenta, white.
-// The site can override magenta/charcoal through app/config (see useBrand in auth.tsx).
+// Reggie colours: charcoal, red (the red in the logo), white.
+// The site can override the red/charcoal through app/config (see useBrand in auth.tsx).
 export const colors = {
-  charcoal: '#1F1F23',
-  charcoalSoft: '#2B2B31',
-  charcoalLine: '#3A3A42',
-  magenta: '#E0157F',
-  magentaDark: '#B80F67',
-  magentaTint: '#FCE7F2',
-  accent: '#FF4F96', // Accent text on dark backgrounds (theme "light").
+  charcoal: '#26272B',
+  charcoalSoft: '#34363B',
+  charcoalLine: '#4A4D54',
+  magenta: '#D50000', // Main red (named magenta for history).
+  magentaDark: '#A80000',
+  magentaTint: '#FFEBE9',
+  accent: '#FF6B5E', // Accent text on dark backgrounds (theme "light").
   white: '#FFFFFF',
   page: '#F4F4F6',
   line: '#E2E2E7',
@@ -27,7 +27,7 @@ export const font = { small: 13, body: 15, large: 17, title: 22, hero: 28 };
 
 /**
  * Use the website's current theme (app/config colours: Reggie, Black red and
- * gold, Christmas, Easter or New Year). Called once at start-up, before any
+ * yellow, Christmas, Easter or New Year). Called once at start-up, before any
  * screen shows, so every screen picks up the new colours.
  */
 export function applyTheme(c: any) {

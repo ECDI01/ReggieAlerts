@@ -1,11 +1,11 @@
-# Reggie app — version 1.0.4
+# Reggie app — version 1.0.5
 
 The Android (and later iPhone) app for Reggie. Built with Expo. It talks to the
 website through the app API added in plugin 4.0.0:
 `https://reggiealerts.com.au/wp-json/reggie/v1/`
 
 Member and business features only — staff and admin stay on the website.
-Needs plugin 4.4.3 or later.
+Needs plugin 4.4.4 or later.
 
 ## What's in it
 
@@ -21,7 +21,7 @@ Needs plugin 4.4.3 or later.
 - `src/lib/api.ts` — talks to the website (headers, token, errors)
 - `src/lib/auth.tsx` — sign in, register, app/config, app/session
 - `src/lib/push.ts` — phone notifications (Expo)
-- `src/lib/theme.ts` — charcoal / magenta / white
+- `src/lib/theme.ts` — charcoal / red / white
 - `assets/` — app icon, Android icon layers, notification icon and splash, all made from the Reggie logo
 - `app.json` — app name, Android package `com.reggiealerts.app`, website address (`extra.apiBase`)
 
@@ -36,6 +36,7 @@ by 1, for every build you upload to Google Play.
 - **iPhone:** every push runs *Build iPhone app*, which checks the iPhone app builds and saves a Simulator copy with the run. Installing on a real iPhone needs an Apple Developer account (Apple's rule); once there is one, the signing and TestFlight step gets added to `.github/workflows/build-ios.yml`.
 
 ## Changes
+- 1.0.5: Magenta replaced with the red from the Reggie logo (#D50000) everywhere in the app.
 - 1.0.4: New Reggie logo as the app icon (black with the white car and red speed lines), Android round icon, themed-icon outline, notification icon and loading screen. iPhone build added on GitHub.
 
 - 1.0.3: Seasonal decorations on the Find screen from the website's theme: holly and a Christmas tree, Easter eggs and the Easter bunny, New Year fireworks and a party popper.
