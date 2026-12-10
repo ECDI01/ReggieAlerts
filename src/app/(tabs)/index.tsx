@@ -51,17 +51,7 @@ export default function FindOwner() {
           Lights left on, blocking a driveway, damage, or something worse — type the plate and send the owner a message.
           Their details stay private.
         </Text>
-        <View style={{ flexDirection: 'row', gap: space.sm, marginBottom: space.md }}>
-        <Select
-          options={states}
-          value={state}
-          onChange={setState}
-          title="Which state is the plate from?"
-          accessibilityLabel={`State: ${state}`}
-          kind="primary"
-          style={{ minWidth: 96 }}
-        />
-        <View style={{ flex: 1 }}>
+        <View>
         <TextInput
           value={rego}
           onChangeText={(t) => setRego(t.toUpperCase())}
@@ -78,13 +68,22 @@ export default function FindOwner() {
             fontWeight: '800',
             letterSpacing: 3,
             textAlign: 'center',
-            paddingVertical: 10,
+            paddingVertical: 12,
+            marginBottom: space.md,
             color: colors.charcoal,
           }}
         />
         <Decor spot="plate" width={58} height={50} style={{ top: -22, left: -18 }} />
         </View>
-        </View>
+        <Select
+          options={states}
+          value={state}
+          onChange={setState}
+          title="Which state is the plate from?"
+          accessibilityLabel={`State: ${state}`}
+          kind="primary"
+          style={{ marginBottom: space.md }}
+        />
         <Button title="Look up plate" icon="search" onPress={search} busy={busy} />
       </View>
 

@@ -1,4 +1,4 @@
-# Reggie app — version 1.0.6
+# Reggie app — version 1.0.7
 
 The Android (and later iPhone) app for Reggie. Built with Expo. It talks to the
 website through the app API added in plugin 4.0.0:
@@ -36,6 +36,7 @@ by 1, for every build you upload to Google Play.
 - **iPhone:** every push runs *Build iPhone app*, which checks the iPhone app builds and saves a Simulator copy with the run. Installing on a real iPhone needs an Apple Developer account (Apple's rule); once there is one, the signing and TestFlight step gets added to `.github/workflows/build-ios.yml`.
 
 ## Changes
+- 1.0.7: State drop-down moved back under the plate box (still red, still starts on QLD). Stolen vehicles now has a map: where each car was last seen, earlier sightings and the dashed trail between them. Reporting a sighting shows a map: tap where you saw it or use your location, and drag the pin to adjust. Maps are OpenStreetMap, the same as the website (`src/components/Map.tsx`, needs react-native-webview).
 - 1.0.6: Find screen: the state is a drop-down (red, starts on QLD) beside the plate box. Car photos show on search results and on the Message the owner screen when the owner has added one. The app re-reads the website's theme whenever it's opened, and redraws in the new colours if it changed.
 - 1.0.5: Magenta replaced with the red from the Reggie logo (#D50000) everywhere in the app.
 - 1.0.4: New Reggie logo as the app icon (black with the white car and red speed lines), Android round icon, themed-icon outline, notification icon and loading screen. iPhone build added on GitHub.
