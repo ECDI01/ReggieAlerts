@@ -6,7 +6,6 @@ import { OfferCard } from '../../components/OfferCard';
 import { Button, Choice, Field, Label, Notice, Screen } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { openCheckoutIfAny } from '../../lib/checkout';
 import { toOptions } from '../../lib/helpers';
 import { openPage, pageLink } from '../../lib/links';
 import { useLoad } from '../../lib/useLoad';
@@ -46,12 +45,9 @@ export default function ApplyBusiness() {
     try {
       const r = await api.post('biz/apply', { ...f, quotes: quotes ? 1 : 0, cycle, agree: 1 });
       refreshMe();
-      const paying = await openCheckoutIfAny(r);
       setDone(
         r?.message ??
-          (paying
-            ? 'Your listing has been created. Finish adding your card in the page that opened — you won’t be charged until your free days are up.'
-            : 'Your listing has been created and is now on Reggie.'),
+          'Your listing has been created and is now on Reggie.',
       );
     } catch (e) {
       setError(errorText(e));

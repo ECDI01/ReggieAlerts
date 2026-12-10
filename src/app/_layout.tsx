@@ -9,6 +9,7 @@ import { APP_VERSION, versionLessThan } from '../lib/api';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { openPage } from '../lib/links';
 import { setUpChannels } from '../lib/push';
+import { HeaderTitle } from '../components/HeaderTitle';
 import { colors, space } from '../lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -86,6 +87,7 @@ function Gate() {
         headerStyle: { backgroundColor: colors.charcoal },
         headerTintColor: colors.white,
         headerTitleStyle: { fontWeight: '700' },
+        headerTitle: (props: any) => <HeaderTitle tintColor={props.tintColor}>{props.children}</HeaderTitle>,
         contentStyle: { backgroundColor: colors.page },
       }}
     >

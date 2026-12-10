@@ -6,7 +6,6 @@ import { OfferCard } from '../../components/OfferCard';
 import { Button, Choice, Field, Label, Notice, P, Screen } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { openCheckoutIfAny } from '../../lib/checkout';
 import { openPage, pageLink } from '../../lib/links';
 import { useLoad } from '../../lib/useLoad';
 import { colors, space } from '../../lib/theme';
@@ -30,8 +29,7 @@ export default function ClaimBusiness() {
     try {
       const r = await api.post(`directory/${id}/claim`, { ...f, cycle, agree: 1 });
       refreshMe();
-      const paying = await openCheckoutIfAny(r);
-      setDone(r?.message ?? (paying ? 'Claim sent. Finish adding your card in the page that opened.' : 'Claim sent. We’ll check it and let you know.'));
+      setDone(r?.message ?? 'Claim sent. We’ll check it and let you know.');
     } catch (e) {
       setError(errorText(e));
     } finally {
