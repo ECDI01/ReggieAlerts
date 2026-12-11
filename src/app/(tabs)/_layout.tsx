@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router';
 import React from 'react';
 import { useAuth } from '../../lib/auth';
 import { BottomNav } from '../../components/BottomNav';
-import { HeaderTitle } from '../../components/HeaderTitle';
+import { HeaderLeft, HeaderTitle } from '../../components/HeaderTitle';
 import { colors } from '../../lib/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -25,7 +25,9 @@ export default function TabsLayout() {
         headerStyle: { backgroundColor: colors.charcoal },
         headerTintColor: colors.white,
         headerTitleStyle: { fontWeight: '700' },
+        headerTitleAlign: 'center',
         headerTitle: (props: any) => <HeaderTitle tintColor={props.tintColor}>{props.children}</HeaderTitle>,
+        headerLeft: () => <HeaderLeft />,
         tabBarActiveTintColor: colors.magenta,
         tabBarInactiveTintColor: '#A0A0A0',
         tabBarStyle: { backgroundColor: colors.charcoal, borderTopColor: colors.charcoalLine },

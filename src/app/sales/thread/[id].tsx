@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
-import { Button, Loading, Notice } from '../../../components/ui';
+import { Button, Loading, Notice, HeadingBar } from '../../../components/ui';
 import { api, errorText } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth';
 import { ago } from '../../../lib/helpers';
@@ -48,6 +48,7 @@ export default function SaleThread() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.page }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <Stack.Screen options={{ title: `${thread.role === 'selling' ? 'Selling' : 'Buying'}: ${thread.title ?? 'car'}` }} />
+      <HeadingBar tone="black" text={`${thread.role === 'selling' ? 'Selling' : 'Buying'}: ${thread.title ?? 'car'}`} style={{ marginBottom: 0 }} />
       <ScrollView contentContainerStyle={{ padding: space.lg }}>
         <Text style={{ color: colors.muted, marginBottom: space.md, textAlign: 'center' }}>
           {thread.with ? `Chat with ${thread.with}` : ''}{thread.price ? ` · ${thread.price}` : ''}

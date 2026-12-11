@@ -288,6 +288,17 @@ export function Toggle({ value, onValueChange, accessibilityLabel }: { value: bo
   );
 }
 
+/** A full-width heading strip: red for messages about cars, black for car sales and business. */
+export function HeadingBar({ text, tone = 'red', style }: { text: string; tone?: 'red' | 'black'; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[{ backgroundColor: tone === 'red' ? colors.magenta : colors.charcoal, paddingVertical: 10, paddingHorizontal: space.md, marginBottom: space.sm }, style]}>
+      <Text style={{ color: colors.white, fontWeight: '800', fontSize: 16 }} accessibilityRole="header">
+        {text}
+      </Text>
+    </View>
+  );
+}
+
 export function Loading({ text }: { text?: string }) {
   return (
     <View style={{ padding: space.xxl, alignItems: 'center' }}>

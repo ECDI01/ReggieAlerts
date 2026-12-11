@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import { HumanCheck } from '../components/HumanCheck';
-import { Button, Card, Field, Label, Notice, P, Plate, Screen, Select } from '../components/ui';
+import { Button, Card, Field, Label, Notice, P, Plate, Screen, Select, Toggle } from '../components/ui';
 import { api, errorText } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { toOptions } from '../lib/helpers';
@@ -27,6 +27,8 @@ export default function SendMessage() {
   const [type, setType] = useState(types[0]?.value ?? 'other');
   const [message, setMessage] = useState(() => String(config?.message_starters?.[types[0]?.value ?? ''] ?? ''));
   const [name, setName] = useState('');
+  // Members choose whether the owner sees their name; otherwise it says "From a registered member".
+  const [showName, setShowName] = useState(false);
   const [email, setEmail] = useState('');
   const starters: Record<string, string> = config?.message_starters ?? {};
   // Fill the message box with ready-to-send wording until the person types their own.
@@ -48,7 +50,8 @@ export default function SendMessage() {
         state,
         type,
         body: message,
-        sender_name: signedIn ? String(user?.first_name ?? '') : name,
+        sender_name: signedIn ? '' : name,
+        show_name: signedIn && showName ? 1 : 0,
         sender_contact: signedIn ? '' : email,
         cf_token,
       });
@@ -124,6 +127,17 @@ export default function SendMessage() {
         placeholder="e.g. Your headlights are on in the Woolworths car park, level 2."
         hint="At least 10 characters."
       />
+      {signedIn ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, marginBottom: space.md }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontWeight: '700', color: colors.text }}>Show my name to the owner</Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>
+              {showName ? `They'll see it's from ${String(user?.first_name || 'you')}.` : 'They\'ll see "From a registered member".'}
+            </Text>
+          </View>
+          <Toggle value={showName} onValueChange={setShowName} accessibilityLabel="Show my name to the owner" />
+        </View>
+      ) : null}
       {!signedIn ? (
         <>
           <Field label="Your first name (optional)" value={name} onChangeText={setName} />

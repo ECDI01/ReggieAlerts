@@ -11,7 +11,7 @@ import { openPage } from '../lib/links';
 import { setUpChannels } from '../lib/push';
 import { BottomNav, useOnTabScreen } from '../components/BottomNav';
 import { refreshPush, watchPushToken } from '../lib/push';
-import { HeaderTitle } from '../components/HeaderTitle';
+import { HeaderLeft, HeaderTitle } from '../components/HeaderTitle';
 import { colors, space } from '../lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -100,7 +100,9 @@ function Gate() {
         headerStyle: { backgroundColor: colors.charcoal },
         headerTintColor: colors.white,
         headerTitleStyle: { fontWeight: '700' },
+        headerTitleAlign: 'center',
         headerTitle: (props: any) => <HeaderTitle tintColor={props.tintColor}>{props.children}</HeaderTitle>,
+        headerLeft: (props: any) => <HeaderLeft canGoBack={!!props.canGoBack} tintColor={props.tintColor} />,
         contentStyle: { backgroundColor: colors.page },
       }}
     >

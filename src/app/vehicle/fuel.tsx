@@ -72,7 +72,7 @@ export default function Fuel() {
             <H2>Fuel economy (km per litre)</H2>
             <P muted style={{ marginBottom: space.sm }}>{change(eco.nowAvg, eco.beforeAvg, 'km/L', (v) => v.toFixed(1))}</P>
             <LineChart labels={eco.labels} now={eco.now} before={eco.before} nowLabel={p.now} beforeLabel={p.before} format={(v) => v.toFixed(1)} />
-            <P muted style={{ fontSize: 12, marginTop: space.sm }}>Worked out between two fill-ups where you filled the tank.</P>
+            <P muted style={{ fontSize: 12, marginTop: space.sm }}>Every fill-up and top-up: km since the last one ÷ litres put in. Most accurate when you fill the tank.</P>
           </Card>
           <Card>
             <H2>Fuel price (per litre)</H2>

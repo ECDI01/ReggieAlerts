@@ -3,8 +3,8 @@
  * the fill-ups an owner records, grouped by day / week / month / year so the
  * current period can be drawn against the previous one.
  *
- * Economy needs two "filled the tank" fill-ups: kilometres between them divided by
- * the litres put in after the first (including any part fills in between).
+ * Economy is worked out for every fill-up, top-ups included: kilometres since the
+ * previous fill-up divided by the litres put in.
  * Price is simply cost ÷ litres for every fill-up that has both.
  */
 
@@ -25,28 +25,17 @@ function parse(d: string): Date {
 }
 
 export function economyPoints(fills: Fill[]): Point[] {
+  // Every fill-up counts, top-ups included: the kilometres driven since the previous
+  // fill-up divided by the litres put in this time. Filling the tank each time gives
+  // the most accurate figure; top-ups give a close estimate.
   const list = fills
     .map((f) => ({ ...f, d: parse(f.date), odometer: Number(f.odometer), litres: Number(f.litres) }))
     .filter((f) => !isNaN(f.d.getTime()) && f.odometer > 0)
     .sort((a, b) => a.odometer - b.odometer || a.d.getTime() - b.d.getTime());
   const out: Point[] = [];
-  let lastFull: number | null = null;
-  let litres = 0;
-  for (const f of list) {
-    if (lastFull === null) {
-      if (f.full) {
-        lastFull = f.odometer;
-        litres = 0;
-      }
-      continue;
-    }
-    litres += f.litres > 0 ? f.litres : 0;
-    if (f.full) {
-      const km = f.odometer - lastFull;
-      if (km > 0 && litres > 0) out.push({ date: f.d, value: km / litres });
-      lastFull = f.odometer;
-      litres = 0;
-    }
+  for (let i = 1; i < list.length; i++) {
+    const km = list[i].odometer - list[i - 1].odometer;
+    if (km > 0 && list[i].litres > 0) out.push({ date: list[i].d, value: km / list[i].litres });
   }
   return out;
 }

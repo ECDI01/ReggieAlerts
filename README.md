@@ -1,4 +1,4 @@
-# Reggie Alerts app — version 1.1.6
+# Reggie Alerts app — version 1.1.7
 
 The Android (and later iPhone) app for Reggie. Built with Expo. It talks to the
 website through the app API added in plugin 4.0.0:
@@ -36,6 +36,7 @@ by 1, for every build you upload to Google Play.
 - **iPhone:** every push runs *Build iPhone app*, which checks the iPhone app builds and saves a Simulator copy with the run. Installing on a real iPhone needs an Apple Developer account (Apple's rule); once there is one, the signing and TestFlight step gets added to `.github/workflows/build-ios.yml`.
 
 ## Changes
+- 1.1.7: "Show my name to the owner" switch when signed in (otherwise the owner sees "From a registered member"); red heading on car messages and black headings on car sale and business messages; Reggie Alerts logo always on the left of the header with the page title centred; fuel economy counts top-ups too. Needs website plugin 4.4.15.
 - 1.1.6: Phone notifications without Expo: the app registers its own Firebase (Android) or Apple (iPhone) token as `fcm:…` / `apns:…`, refreshes it while signed in, and the website sends straight to Google/Apple. `google-services.json` (Firebase project reggie-alerts) is wired in through `android.googleServicesFile`.
 - 1.1.5: Fix: tapping the bottom menu on the five main screens closed the app (the tab bar tried to use a `navigation` object this router version doesn't pass). The menu now always moves with `router.navigate`. Tested on a web build: every tab, from main and inner screens, with no errors.
 - 1.1.4: Named Reggie Alerts. Fuel economy (km/L) and fuel price ($/L) graphs by day/week/month/year, current period red, previous grey (`src/lib/fuelStats.ts`, `src/components/LineChart.tsx`). Bottom menu on every screen (`src/components/BottomNav.tsx`). Cars for sale filters are compact drop-downs. Plates centred on search results and car pages, and always one line. Message sent screen: big centred tick, "Thanks for looking out for your community." Messages: red pills with the message type. Square corners everywhere except number plates.

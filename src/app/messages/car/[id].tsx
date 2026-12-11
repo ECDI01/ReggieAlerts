@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { Map } from '../../../components/Map';
 import { mapOn } from '../../../lib/police';
-import { Badge, Button, Card, Field, H2, Notice, P, Screen } from '../../../components/ui';
+import { Badge, Button, Card, Field, H2, Notice, P, Screen, HeadingBar } from '../../../components/ui';
 import { api, errorText } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth';
 import { cache } from '../../../lib/cache';
@@ -60,7 +60,7 @@ export default function CarMessage() {
       <Stack.Screen options={{ title: String(m.type ?? 'Message') }} />
       {msg ? <Notice kind={msg.kind} text={msg.text} /> : null}
       <Card>
-        <Badge text={String(m.type)} kind={m.stolen ? 'danger' : 'dark'} />
+        <HeadingBar text={String(m.type)} tone="red" style={{ marginHorizontal: -space.lg, marginTop: -space.lg }} />
         <H2 style={{ marginTop: space.sm }}>{String(m.vehicle)}</H2>
         <P muted>{niceDate(m.received)}</P>
         <P style={{ marginTop: space.md }}>{String(m.body)}</P>

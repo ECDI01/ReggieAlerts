@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
 import { SignInPrompt } from '../../components/SignInPrompt';
-import { Badge, Button, Card, Choice, Empty, Loading, Notice, P, Screen } from '../../components/ui';
+import { Badge, Button, Card, Choice, Empty, Loading, Notice, P, Screen, HeadingBar } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { cache } from '../../lib/cache';
@@ -162,10 +162,7 @@ function EnquiryList({ items }: { items: any[] }) {
         ].filter(([, v]) => v) as [string, string][];
         return (
           <Card key={e.id} style={e.unread ? { borderLeftWidth: 4, borderLeftColor: colors.magenta } : undefined}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Badge text={e.kind === 'quote' ? 'Quote request' : 'Message'} kind="magenta" />
-              <Text style={{ color: colors.muted, fontSize: 12 }}>{ago(e.at)}</Text>
-            </View>
+            <HeadingBar tone="black" text={`${e.kind === 'quote' ? 'Quote request' : 'Message'} · ${ago(e.at)}`} style={{ marginHorizontal: -space.lg, marginTop: -space.lg }} />
             <Text style={{ fontSize: 16, fontWeight: '800', marginTop: 6 }}>{e.name}</Text>
             <P style={{ marginVertical: 6 }}>{e.message}</P>
             {facts.map(([k, v]) => (
