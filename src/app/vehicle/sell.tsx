@@ -179,8 +179,7 @@ export default function Sell() {
       {toggle('share_logbook', 'Show my Reggie Alerts service history')}
       {flags.share_logbook ? toggle('share_costs', 'Include what I spent') : null}
       {toggle('show_plate', 'Show the number plate')}
-      {toggle('show_phone', 'Show my phone number')}
-      {flags.show_phone ? <Field label="Phone" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" /> : null}
+      <P muted style={{ marginTop: space.sm }}>Buyers contact you through Reggie Alerts messages. Your phone number and email are never shown.</P>
       <View style={{ height: space.md }} />
       {L && L.status === 'active' ? (
         <Button title="Save changes" busy={busy === 'save'} onPress={() => save('save')} />

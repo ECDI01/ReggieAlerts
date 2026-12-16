@@ -20,8 +20,7 @@ export default function ApplyBusiness() {
   const [f, setF] = useState<Record<string, string>>({
     business: '',
     category: '',
-    contact: String(user?.first_name ?? ''),
-    phone: String(user?.phone ?? ''),
+    phone: '',
     email: String(user?.email ?? ''),
     website: '',
     address: '',
@@ -88,9 +87,8 @@ export default function ApplyBusiness() {
       ) : (
         <Field label="Category" value={f.category} onChangeText={set('category')} placeholder="e.g. Mechanic" />
       )}
-      <Field label="Your name" value={f.contact} onChangeText={set('contact')} />
       <Field label="Business phone" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
-      <Field label="Email" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" />
+      <Field label="Business email" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" />
       <Field label="Website (optional)" value={f.website} onChangeText={set('website')} autoCapitalize="none" />
       <Field label="Street address" value={f.address} onChangeText={set('address')} />
       <Field label="Suburb" value={f.suburb} onChangeText={set('suburb')} />

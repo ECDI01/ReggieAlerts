@@ -16,7 +16,7 @@ export default function ClaimBusiness() {
   const { data: offer } = useLoad(() => api.get('biz/offer'));
   const [cycle, setCycle] = useState<'monthly' | 'annual'>('monthly');
   const [agree, setAgree] = useState(false);
-  const [f, setF] = useState({ name: String(user?.first_name ?? ''), role: '', email: String(user?.email ?? ''), phone: '', note: '' });
+  const [f, setF] = useState({ role: '', email: String(user?.email ?? ''), phone: '', note: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -54,7 +54,6 @@ export default function ClaimBusiness() {
       <Label>How would you like to pay?</Label>
       <Choice options={[{ value: 'monthly', label: 'Monthly' }, { value: 'annual', label: 'Yearly' }]} value={cycle} onChange={setCycle} />
       <OfferCard offer={offer} cycle={cycle} />
-      <Field label="Your name" value={f.name} onChangeText={set('name')} />
       <Field label="Your role" value={f.role} onChangeText={set('role')} placeholder="e.g. Owner, Manager" />
       <Field label="Business email" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" />
       <Field label="Business phone" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
@@ -70,7 +69,7 @@ export default function ClaimBusiness() {
         </Text>
       </Pressable>
       {error ? <Notice text={error} /> : null}
-      <Button title="Send claim" onPress={submit} busy={busy} disabled={!f.name || !f.email} />
+      <Button title="Send claim" onPress={submit} busy={busy} disabled={!f.email || !f.phone} />
     </Screen>
   );
 }

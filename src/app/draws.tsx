@@ -17,7 +17,7 @@ export default function Draws() {
   const { data, loading, error, reload, refresh, refreshing } = useLoad(() => api.get('draws'));
   const items: any[] = data?.items ?? [];
   const [open, setOpen] = useState<number | null>(null);
-  const [first, setFirst] = useState(String(user?.first_name ?? ''));
+  const [first, setFirst] = useState('');
   const [email, setEmail] = useState(String(user?.email ?? ''));
   const [ok18, setOk18] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -60,13 +60,13 @@ export default function Draws() {
           {d.open ? (
             open === d.id ? (
               <>
-                <Field label="First name" value={first} onChangeText={setFirst} />
+                <Field label="Nickname (optional, not your real name)" value={first} onChangeText={setFirst} />
                 <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
                 <Pressable onPress={() => setOk18(!ok18)} style={{ flexDirection: 'row', gap: 10, marginBottom: space.md }}>
                   <Ionicons name={ok18 ? 'checkbox' : 'square-outline'} size={22} color={colors.magenta} />
                   <Text style={{ flex: 1, color: colors.text }}>I'm 18 or over, live in Australia and agree to the draw terms.</Text>
                 </Pressable>
-                <Button title="Enter the draw" busy={busy} disabled={!ok18 || !first || !email} onPress={() => enter(d.id)} />
+                <Button title="Enter the draw" busy={busy} disabled={!ok18 || !email} onPress={() => enter(d.id)} />
                 <Button title="Cancel" kind="plain" onPress={() => setOpen(null)} />
               </>
             ) : (

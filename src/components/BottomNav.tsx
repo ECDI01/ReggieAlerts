@@ -82,7 +82,7 @@ export function BottomNav({ active, onPress }: { active?: string; onPress?: (nam
                 </View>
               ) : null}
             </View>
-            <Text style={{ color: tint, fontSize: 10, fontWeight: on ? '800' : '600', marginTop: 2 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.15}>{t.label}</Text>
+            <Text style={{ color: tint, fontSize: 10, fontWeight: on ? '800' : '600', marginTop: 2 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1}>{t.label}</Text>
           </Pressable>
         );
       })}

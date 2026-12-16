@@ -26,10 +26,8 @@ export default function SendMessage() {
   const types = config?.message_types ? toOptions(config.message_types) : FALLBACK_TYPES;
   const [type, setType] = useState(types[0]?.value ?? 'other');
   const [message, setMessage] = useState(() => String(config?.message_starters?.[types[0]?.value ?? ''] ?? ''));
-  const [name, setName] = useState('');
   // Members choose whether the owner sees their name; otherwise it says "From a registered member".
   const [showName, setShowName] = useState(false);
-  const [email, setEmail] = useState('');
   const starters: Record<string, string> = config?.message_starters ?? {};
   // Fill the message box with ready-to-send wording until the person types their own.
   const [typed, setTyped] = useState(false);
@@ -50,9 +48,7 @@ export default function SendMessage() {
         state,
         type,
         body: message,
-        sender_name: signedIn ? '' : name,
         show_name: signedIn && showName ? 1 : 0,
-        sender_contact: signedIn ? '' : email,
         cf_token,
       });
       setSent(r?.message ?? true);
@@ -98,7 +94,7 @@ export default function SendMessage() {
         <Plate center text={String(rego ?? '')} state={String(state ?? '')} />
         {desc ? <P style={{ fontWeight: '700', marginTop: space.sm }}>{desc}</P> : null}
         <P muted style={{ marginTop: space.sm }}>
-          The owner never sees your contact details unless you choose to share them in your message.
+          The owner never sees who you are. Don't put your name or phone number in the message.
         </P>
       </Card>
       <Label>What's happening?</Label>
@@ -130,20 +126,15 @@ export default function SendMessage() {
       {signedIn ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, marginBottom: space.md }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontWeight: '700', color: colors.text }}>Show my name to the owner</Text>
+            <Text style={{ fontWeight: '700', color: colors.text }}>Show my username to the owner</Text>
             <Text style={{ color: colors.muted, fontSize: 13 }}>
-              {showName ? `They'll see it's from ${String(user?.first_name || 'you')}.` : 'They\'ll see "From a registered member".'}
+              {showName ? `They'll see it's from ${String(user?.username || user?.first_name || 'you')}.` : 'They\'ll see "From a registered member".'}
             </Text>
           </View>
-          <Toggle value={showName} onValueChange={setShowName} accessibilityLabel="Show my name to the owner" />
+          <Toggle value={showName} onValueChange={setShowName} accessibilityLabel="Show my username to the owner" />
         </View>
       ) : null}
-      {!signedIn ? (
-        <>
-          <Field label="Your first name (optional)" value={name} onChangeText={setName} />
-          <Field label="Phone or email (optional, so the owner can reply)" value={email} onChangeText={setEmail} autoCapitalize="none" />
-        </>
-      ) : null}
+      {!signedIn ? <P muted style={{ marginBottom: space.md }}>You're anonymous: the owner sees "From a witness".</P> : null}
       {error ? <Notice text={error} /> : null}
       <Button title="Send message" icon="send" onPress={() => submit()} busy={busy} disabled={message.trim().length < 10} />
       {needsCheck ? (

@@ -145,7 +145,7 @@ export default function Business() {
           <Card>
             <H2>{enq.kind === 'quote' ? 'Ask for a quote' : 'Send a message'}</H2>
             {b.quotes ? <Choice options={[{ value: 'quote', label: 'Quote' }, { value: 'message', label: 'Message' }]} value={enq.kind} onChange={(v: string) => setEnq({ ...enq, kind: v })} /> : null}
-            <Field label="Your name" value={enq.name} onChangeText={(t) => setEnq({ ...enq, name: t })} />
+            <Field label="Name for the business (a nickname is fine)" value={enq.name} onChangeText={(t) => setEnq({ ...enq, name: t })} />
             <Field label="Email" value={enq.email} onChangeText={(t) => setEnq({ ...enq, email: t })} keyboardType="email-address" autoCapitalize="none" />
             <Field label="Phone (optional)" value={enq.phone} onChangeText={(t) => setEnq({ ...enq, phone: t })} keyboardType="phone-pad" />
             {enq.kind === 'quote' ? (

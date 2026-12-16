@@ -19,7 +19,6 @@ const TOPICS = [
 export default function Contact() {
   const { signedIn, user } = useAuth();
   const [topic, setTopic] = useState('general');
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,7 +31,6 @@ export default function Contact() {
       await api.post('contact', {
         topic,
         message,
-        name: signedIn ? String(user?.first_name ?? '') : name,
         email: signedIn ? String(user?.email ?? '') : email,
       });
       setMsg({ kind: 'ok', text: 'Thanks — the Reggie Alerts team will get back to you by email.' });
@@ -52,8 +50,7 @@ export default function Contact() {
       <Choice options={TOPICS} value={topic} onChange={setTopic} />
       {!signedIn ? (
         <>
-          <Field label="Your name" value={name} onChangeText={setName} />
-          <Field label="Your email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+          <Field label="Your email (so we can reply, no name needed)" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
         </>
       ) : null}
       <Field label="Message" value={message} onChangeText={setMessage} multiline />

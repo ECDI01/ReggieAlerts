@@ -33,7 +33,7 @@ export default function More() {
       <View style={{ backgroundColor: colors.charcoal, borderRadius: radius.lg, padding: space.lg, marginBottom: space.lg }}>
         {signedIn ? (
           <>
-            <Text style={{ color: colors.white, fontSize: 20, fontWeight: '800' }}>{String(user?.first_name ?? 'Your account')}</Text>
+            <Text style={{ color: colors.white, fontSize: 20, fontWeight: '800' }}>{String(user?.username ?? user?.first_name ?? 'Your account')}</Text>
             <Text style={{ color: '#CCCCCC', marginTop: 2 }}>{String(user?.email ?? '')}</Text>
           </>
         ) : (

@@ -15,7 +15,7 @@ type AuthState = {
   me: Record<string, any> | null;
   signedIn: boolean;
   signIn: (login: string, password: string) => Promise<void>;
-  register: (fields: { first_name: string; email: string; password: string; cf_token?: string }) => Promise<void>;
+  register: (fields: { username: string; email: string; password: string; cf_token?: string }) => Promise<void>;
   signOut: () => Promise<void>;
   refreshMe: () => Promise<void>;
   reloadConfig: () => Promise<void>;
@@ -110,7 +110,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const register = useCallback(
-    async (fields: { first_name: string; email: string; password: string; cf_token?: string }) => {
+    async (fields: { username: string; email: string; password: string; cf_token?: string }) => {
       const res = await api.post('app/register', {
         ...fields,
         agree: 1,

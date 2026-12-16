@@ -94,7 +94,6 @@ export default function FindOwner() {
           ) : null}
           <P style={{ fontWeight: '700' }}>{[v.year, v.colour, v.make, v.model].filter(Boolean).join(' ')}</P>
           {Array.isArray(v.features) && v.features.length ? <P muted>{v.features.join(' · ')}</P> : null}
-          {v.owner_name ? <P muted>Owner: {v.owner_name}</P> : null}
           {v.stolen ? (
             <Notice
               kind="warn"
@@ -124,7 +123,6 @@ export default function FindOwner() {
               })
             }
           />
-          {v.owner_phone ? <Button title={`Call the owner (${v.owner_phone})`} kind="plain" icon="call-outline" onPress={() => Linking.openURL(`tel:${String(v.owner_phone).replace(/\s+/g, '')}`)} /> : null}
         </Card>
       ))}
       {result?.other_matches ? <P muted>Plates matched but not the details you typed.</P> : null}

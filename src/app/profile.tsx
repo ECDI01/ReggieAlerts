@@ -5,11 +5,11 @@ import { api, errorText } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { space } from '../lib/theme';
 
+/** Account details: just a username. We never ask for a real name or phone number. */
 export default function Profile() {
   const { user, me, refreshMe } = useAuth();
   const profile = me?.profile ?? me?.user ?? user ?? {};
-  const [firstName, setFirstName] = useState(String(profile.first_name ?? ''));
-  const [phone, setPhone] = useState(String(profile.phone ?? ''));
+  const [username, setUsername] = useState(String(profile.username ?? profile.first_name ?? ''));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
@@ -17,7 +17,7 @@ export default function Profile() {
     setBusy(true);
     setMsg(null);
     try {
-      await api.post('me', { first_name: firstName, phone });
+      await api.post('me', { username: username.trim() });
       await refreshMe();
       setMsg({ kind: 'ok', text: 'Saved.' });
     } catch (e) {
@@ -31,10 +31,16 @@ export default function Profile() {
     <Screen>
       <Stack.Screen options={{ title: 'Profile' }} />
       {msg ? <Notice kind={msg.kind} text={msg.text} /> : null}
-      <Field label="First name" value={firstName} onChangeText={setFirstName} />
-      <Field label="Phone (optional)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" hint="Never shown to people who message you." />
-      <P muted style={{ marginBottom: space.lg }}>Email: {String(profile.email ?? user?.email ?? '')}</P>
-      <Button title="Save" onPress={save} busy={busy} />
+      <Field
+        label="Username"
+        value={username}
+        onChangeText={setUsername}
+        autoCapitalize="none"
+        autoCorrect={false}
+        hint="The only name other people see. Use a nickname, not your real name."
+      />
+      <P muted style={{ marginBottom: space.lg }}>Email: {String(profile.email ?? user?.email ?? '')} (never shown to anyone)</P>
+      <Button title="Save" onPress={save} busy={busy} disabled={!username.trim()} />
     </Screen>
   );
 }

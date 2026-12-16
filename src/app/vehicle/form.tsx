@@ -23,8 +23,6 @@ export default function VehicleForm() {
     colour: v?.colour ?? '',
     features: Array.isArray(v?.features) ? v.features.join(', ') : '',
   });
-  const [showName, setShowName] = useState<boolean>(!!v?.show_name);
-  const [showPhone, setShowPhone] = useState<boolean>(!!v?.show_phone);
   const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,8 +43,6 @@ export default function VehicleForm() {
         year: f.year,
         colour: f.colour,
         features: f.features,
-        show_name: showName ? 1 : 0,
-        show_phone: showPhone ? 1 : 0,
       };
       if (!id) {
         fields.rego = f.rego.replace(/\s+/g, '').toUpperCase();
@@ -102,14 +98,9 @@ export default function VehicleForm() {
         <Image source={{ uri: photo?.uri ?? v?.photo }} style={{ width: '100%', height: 180, borderRadius: radius.md, marginBottom: space.sm }} />
       ) : null}
       <Button title={photo || v?.photo ? 'Change photo' : 'Add a photo (optional)'} kind="outline" icon="camera-outline" onPress={choosePhoto} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm }}>
-        <Text style={{ flex: 1, fontSize: 15, color: colors.text }}>Show my first name to people who search this plate</Text>
-        <Toggle value={showName} onValueChange={setShowName} />
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm, marginBottom: space.md }}>
-        <Text style={{ flex: 1, fontSize: 15, color: colors.text }}>Show my phone number</Text>
-        <Toggle value={showPhone} onValueChange={setShowPhone} />
-      </View>
+      <Text style={{ fontSize: 14, color: colors.muted, marginVertical: space.md }}>
+        Your username and email are never shown to people who search this plate. They can only send you a message.
+      </Text>
       {error ? <Notice text={error} /> : null}
       <Button title={id ? 'Save changes' : 'Add car'} onPress={save} busy={busy} disabled={!id && (!f.rego || !f.make || !f.colour)} />
       {id ? <Button title="Remove this car" kind="plain" onPress={remove} /> : null}
