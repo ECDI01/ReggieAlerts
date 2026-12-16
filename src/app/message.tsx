@@ -95,7 +95,7 @@ export default function SendMessage() {
             accessibilityLabel={`Photo of ${desc || 'the car'}`}
           />
         ) : null}
-        <Plate center text={`${rego ?? ''} · ${state ?? ''}`} />
+        <Plate center text={String(rego ?? '')} state={String(state ?? '')} />
         {desc ? <P style={{ fontWeight: '700', marginTop: space.sm }}>{desc}</P> : null}
         <P muted style={{ marginTop: space.sm }}>
           The owner never sees your contact details unless you choose to share them in your message.

@@ -5,7 +5,7 @@ import { Map } from '../../components/Map';
 import { mapOn } from '../../lib/police';
 import { hasTrack, trackOf } from '../../lib/track';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, Field, H2, Loading, Notice, P, Screen } from '../../components/ui';
+import { Button, Card, Field, H2, Label, Loading, Notice, P, Screen, Select } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { ago, niceDate, toIsoDate } from '../../lib/helpers';
@@ -16,10 +16,11 @@ import { colors, radius, space } from '../../lib/theme';
 /** Report my car stolen, update the report, or close it. */
 export default function MyCarStolen() {
   const { vid } = useLocalSearchParams<{ vid: string }>();
-  const { refreshMe, config } = useAuth();
+  const { refreshMe, config, me } = useAuth();
+  const vstate = String((me?.vehicles ?? []).find((x: any) => String(x.id) === String(vid))?.state ?? 'QLD');
   const { data, loading, reload } = useLoad(() => api.get(`vehicles/${vid}/stolen`), [vid]);
   const report = data?.report ?? null;
-  const [f, setF] = useState({ police_ref: '', notes: '', last_seen_at: '' });
+  const [f, setF] = useState({ police_ref: '', notes: '', last_seen_at: '', suburb: '', city: '', place_state: '' });
   const [ack, setAck] = useState(false);
   const [where, setWhere] = useState<{ lat: number; lng: number } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -27,7 +28,7 @@ export default function MyCarStolen() {
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
 
   useEffect(() => {
-    if (report) setF({ police_ref: report.police_ref ?? '', notes: report.notes ?? '', last_seen_at: '' });
+    if (report) setF({ police_ref: report.police_ref ?? '', notes: report.notes ?? '', last_seen_at: '', suburb: report.suburb ?? '', city: report.city ?? '', place_state: report.place_state ?? '' });
   }, [report?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const call = async (path: string, body: any) => {
@@ -59,7 +60,31 @@ export default function MyCarStolen() {
     ]);
 
   if (loading) return <Loading />;
-  const body = { ...f, last_seen_at: toIsoDate(f.last_seen_at), police_ack: ack ? 1 : 0, lat: where?.lat, lng: where?.lng };
+  const body = { ...f, place_state: f.place_state || vstate, last_seen_at: toIsoDate(f.last_seen_at), police_ack: ack ? 1 : 0, lat: where?.lat, lng: where?.lng };
+
+  const placeFields = (
+    <>
+      <Field label="Suburb taken or last seen" value={f.suburb} onChangeText={set('suburb')} placeholder="e.g. Smithfield" />
+      <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-end' }}>
+        <View style={{ flex: 2 }}>
+          <Field label="City or town" value={f.city} onChangeText={set('city')} placeholder="e.g. Cairns" />
+        </View>
+        <View style={{ flex: 1, marginBottom: space.md }}>
+          <Label>State</Label>
+          <Select
+            compact
+            kind="primary"
+            title="State"
+            accessibilityLabel="State"
+            options={['QLD', 'NSW', 'VIC', 'SA', 'WA', 'TAS', 'ACT', 'NT'].map((x) => ({ value: x, label: x }))}
+            value={f.place_state || vstate}
+            onChange={set('place_state')}
+          />
+        </View>
+      </View>
+      <P muted style={{ fontSize: 13, marginTop: -6, marginBottom: space.md }}>Helps people find your car when they search stolen vehicles by area.</P>
+    </>
+  );
 
   return (
     <Screen>
@@ -92,6 +117,7 @@ export default function MyCarStolen() {
             <H2>Update the report</H2>
             <Field label="Police reference" value={f.police_ref} onChangeText={set('police_ref')} />
             <Field label="Details" value={f.notes} onChangeText={set('notes')} multiline />
+            {placeFields}
             <Button title={where ? 'New location added ✓' : 'Set last seen to where I am now'} kind="outline" icon="locate" onPress={locate} />
             <Button title="Save update" busy={busy} onPress={() => call(`vehicles/${vid}/stolen/update`, body)} />
           </Card>
@@ -110,6 +136,7 @@ export default function MyCarStolen() {
           <Field label="When was it last seen?" value={f.last_seen_at} onChangeText={set('last_seen_at')} placeholder="e.g. 01-12-2026 21:00" />
           <Button title={where ? 'Location added ✓' : "I'm where it was taken from"} kind="outline" icon="locate" onPress={locate} />
           <Field label="Anything that helps identify it" value={f.notes} onChangeText={set('notes')} multiline placeholder="Dents, stickers, roof racks…" />
+          {placeFields}
           <Button title="Report stolen" kind="danger" icon="warning" busy={busy} disabled={!f.police_ref && !ack} onPress={() => call(`vehicles/${vid}/stolen`, body)} />
         </>
       )}

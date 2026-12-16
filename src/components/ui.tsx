@@ -366,15 +366,23 @@ export function Badge({ text, kind = 'dark' }: { text: string; kind?: 'dark' | '
 }
 
 /** A number plate: white, with the double black border (outer edge, white gap, thin inner line) like the website. */
-export function Plate({ text, center }: { text: string; center?: boolean }) {
+/** A rego plate with the plate number only. The state always sits outside the plate, to its right. */
+export function Plate({ text, state, center }: { text: string; state?: string; center?: boolean }) {
   return (
-    <View style={{ alignSelf: center ? 'center' : 'flex-start', maxWidth: '100%', backgroundColor: colors.white, borderWidth: 2, borderColor: colors.charcoal, borderRadius: 7, padding: 2 }}>
-      <View style={{ borderWidth: 1.5, borderColor: colors.charcoal, borderRadius: 4, paddingHorizontal: 10, paddingVertical: 5 }}>
-        {/* Always one line: long plates shrink to fit. */}
-        <Text style={[s.plateText, { color: colors.charcoal, textAlign: 'center' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-          {text}
-        </Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: center ? 'center' : 'flex-start', maxWidth: '100%' }}>
+      <View style={{ flexShrink: 1, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.charcoal, borderRadius: 7, padding: 2 }}>
+        <View style={{ borderWidth: 1.5, borderColor: colors.charcoal, borderRadius: 4, paddingHorizontal: 10, paddingVertical: 5 }}>
+          {/* Always one line: long plates shrink to fit. */}
+          <Text style={[s.plateText, { color: colors.charcoal, textAlign: 'center' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {text}
+          </Text>
+        </View>
       </View>
+      {state ? (
+        <Text style={{ color: colors.charcoal, fontWeight: '900', fontSize: 15, letterSpacing: 1 }} maxFontSizeMultiplier={1.2} accessibilityLabel={`State ${state}`}>
+          {state}
+        </Text>
+      ) : null}
     </View>
   );
 }

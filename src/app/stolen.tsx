@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import React, { useMemo, useRef, useState } from 'react';
 import { Image, View } from 'react-native';
 import { Map, MapHandle } from '../components/Map';
+import { placeText, StolenQuery, StolenSearch } from '../components/StolenSearch';
 import { Badge, Button, Card, Empty, Field, H2, Label, Loading, Notice, P, Plate, Screen } from '../components/ui';
 import { api, errorText } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -16,7 +17,10 @@ import { colors, radius, space } from '../lib/theme';
 /** Stolen vehicles, and reporting a sighting (needs where you saw it). */
 export default function StolenList() {
   const { sighting } = useLocalSearchParams<{ sighting?: string }>();
-  const { data, loading, error, reload, refresh, refreshing } = useLoad(() => api.get('stolen'));
+  const [query, setQuery] = useState<StolenQuery>({});
+  const { data, loading, error, reload, refresh, refreshing } = useLoad(() => api.get('stolen', query), [JSON.stringify(query)]);
+  const searched = Object.keys(query).length > 0;
+  const emptyTitle = searched ? 'No stolen vehicles in this area' : 'No stolen vehicles reported';
   const items: any[] = data?.reports ?? [];
   const [open, setOpen] = useState<string | null>(sighting ?? null);
   const [note, setNote] = useState('');
@@ -86,18 +90,20 @@ export default function StolenList() {
           kind="warn"
           text={`Never approach a stolen car or the people in it. If it's happening now, call 000. Otherwise call ${police.label} on ${police.show} and quote the police report number.`}
         />
+        <StolenSearch onSearch={setQuery} note={data?.note} />
         {loading ? <Loading /> : null}
         {error ? <Notice text={error} onRetry={reload} /> : null}
-        {!loading && !error && items.length === 0 ? <Empty icon="shield-checkmark-outline" title="No stolen vehicles reported" /> : null}
+        {!loading && !error && items.length === 0 ? <Empty icon="shield-checkmark-outline" title={emptyTitle} text={searched ? 'Try a wider distance or clear the search.' : undefined} /> : null}
         {items.map((v) => (
           <Card key={String(v.report_id)}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Plate text={`${v.rego} · ${v.state}`} />
+              <Plate text={String(v.rego)} state={String(v.state)} />
               {v.demo ? <Badge text="Example" kind="warn" /> : <Badge text="Stolen" kind="danger" />}
             </View>
             {v.photo ? <Image source={{ uri: v.photo }} style={{ width: '100%', height: 170, borderRadius: radius.md, marginTop: space.md }} /> : null}
             <H2 style={{ marginTop: space.sm }}>{[v.year, v.colour, v.make, v.model].filter(Boolean).join(' ')}</H2>
             <P muted>Reported stolen {niceDate(v.reported)}</P>
+            {placeText(v) ? <P muted>{placeText(v)}</P> : null}
             {v.police_ref ? (
               <P style={{ marginTop: 6 }}>
                 Police report number: <P style={{ fontWeight: '800' }}>{String(v.police_ref)}</P>
@@ -118,9 +124,10 @@ export default function StolenList() {
       <Stack.Screen options={{ title: 'Stolen vehicles' }} />
       <Notice kind="warn" text="Never approach a stolen car or the people in it. If it's happening now, call 000." />
       {msg ? <Notice kind={msg.kind} text={msg.text} /> : null}
+      <StolenSearch onSearch={setQuery} note={data?.note} />
       {loading ? <Loading /> : null}
       {error ? <Notice text={error} onRetry={reload} /> : null}
-      {!loading && !error && items.length === 0 ? <Empty icon="shield-checkmark-outline" title="No stolen vehicles reported" /> : null}
+      {!loading && !error && items.length === 0 ? <Empty icon="shield-checkmark-outline" title={emptyTitle} text={searched ? 'Try a wider distance or clear the search.' : undefined} /> : null}
       {items.length ? (
         <>
           <Map center={home} markers={markers} lines={lines} height={300} style={{ marginBottom: space.sm }} />
@@ -135,12 +142,13 @@ export default function StolenList() {
         return (
           <Card key={id}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Plate text={`${v.rego} · ${v.state}`} />
+              <Plate text={String(v.rego)} state={String(v.state)} />
               {v.demo ? <Badge text="Example" kind="warn" /> : <Badge text="Stolen" kind="danger" />}
             </View>
             {v.photo ? <Image source={{ uri: v.photo }} style={{ width: '100%', height: 170, borderRadius: radius.md, marginTop: space.md }} /> : null}
             <H2 style={{ marginTop: space.sm }}>{[v.year, v.colour, v.make, v.model].filter(Boolean).join(' ')}</H2>
             <P muted>Reported {niceDate(v.reported)}{v.last_seen ? ` · last seen ${niceDate(v.last_seen)}` : ''}</P>
+            {placeText(v) ? <P muted>{placeText(v)}</P> : null}
             {Array.isArray(v.features) && v.features.length ? <P muted>{v.features.join(' · ')}</P> : null}
             {v.notes ? <P style={{ marginTop: 6 }}>{v.notes}</P> : null}
             {hasTrack(v) ? (

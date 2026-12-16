@@ -1,9 +1,9 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, View } from 'react-native';
 import { Map } from '../../../components/Map';
 import { mapOn } from '../../../lib/police';
-import { Badge, Button, Card, Field, H2, Notice, P, Screen, HeadingBar } from '../../../components/ui';
+import { Badge, Button, Card, Field, H2, Notice, P, Screen, HeadingBar, Toggle } from '../../../components/ui';
 import { api, errorText } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth';
 import { cache } from '../../../lib/cache';
@@ -18,6 +18,7 @@ export default function CarMessage() {
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [mode, setMode] = useState<'' | 'fake' | 'flag'>('');
   const [reason, setReason] = useState('');
+  const [blockToo, setBlockToo] = useState(false);
   const [busy, setBusy] = useState(false);
 
   // Opened from a notification: find it in the list.
@@ -85,9 +86,13 @@ export default function CarMessage() {
       {mode === 'fake' ? (
         <Card>
           <H2>Mark as a fake report?</H2>
-          <P muted style={{ marginBottom: space.md }}>For pranks or untrue messages. This sender is blocked from messaging you (they won't be told), and our team reviews it.</P>
+          <P muted style={{ marginBottom: space.md }}>For pranks or untrue messages. Our team reviews every fake report. Nobody is blocked automatically.</P>
           <Field label="Anything we should know? (optional)" value={reason} onChangeText={setReason} />
-          <Button title="Mark as fake" kind="danger" busy={busy} onPress={() => act('fake', { block: true, reason })} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.md }}>
+            <P style={{ flex: 1, paddingRight: space.sm }}>Also stop this sender messaging me (they won't be told)</P>
+            <Toggle value={blockToo} onValueChange={setBlockToo} />
+          </View>
+          <Button title="Mark as fake" kind="danger" busy={busy} onPress={() => act('fake', { block: blockToo, reason })} />
           <Button title="Cancel" kind="plain" onPress={() => setMode('')} />
         </Card>
       ) : mode === 'flag' ? (

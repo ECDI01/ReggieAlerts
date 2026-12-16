@@ -69,7 +69,7 @@ export default function CustomerLogbooks() {
           onPress={v.vehicle_id ? () => router.push({ pathname: '/business/logbook/[vid]', params: { vid: String(v.vehicle_id), rego: v.rego } }) : undefined}
         >
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Plate text={`${v.rego} · ${v.state}`} />
+            <Plate text={String(v.rego)} state={String(v.state)} />
             {v.status === 'approved' ? <Badge text="Allowed" kind="ok" /> : v.status === 'declined' ? <Badge text="Declined" kind="danger" /> : <Badge text="Waiting for owner" kind="warn" />}
           </View>
           {v.desc ? <P muted style={{ marginTop: 6 }}>{v.desc}</P> : null}

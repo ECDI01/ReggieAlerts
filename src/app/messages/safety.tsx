@@ -64,7 +64,7 @@ export default function Safety() {
       <Card>
         <H2>Blocked senders</H2>
         <P muted style={{ marginBottom: space.md }}>
-          {data.blocked ? `You have blocked ${data.blocked} sender${data.blocked === 1 ? '' : 's'}.` : "You haven't blocked anyone. Marking a message as a Fake report blocks that sender."}
+          {data.blocked ? `You have blocked ${data.blocked} sender${data.blocked === 1 ? '' : 's'}.` : "You haven't blocked anyone. Nobody is blocked automatically; when you mark a message as a Fake report you can choose to block that sender."}
         </P>
         {data.blocked ? (
           <Button

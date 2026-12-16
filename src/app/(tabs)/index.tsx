@@ -71,7 +71,7 @@ export default function FindOwner() {
 
       {result && !matches.length ? (
         <Card>
-          <Plate center text={`${result._rego} · ${result._state}`} />
+          <Plate center text={String(result._rego)} state={String(result._state)} />
           <P style={{ marginTop: space.sm }}>
             This plate isn't registered on Reggie Alerts in that state yet, so we can't reach the owner. If it's urgent, call 000 (or Policelink 131 444).
           </P>
@@ -79,7 +79,7 @@ export default function FindOwner() {
       ) : null}
       {matches.map((v: any, i: number) => (
         <Card key={`${v.rego}-${v.state}-${i}`}>
-          <Plate center text={`${v.rego} · ${v.state}`} />
+          <Plate center text={String(v.rego)} state={String(v.state)} />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: space.sm, marginBottom: space.sm, flexWrap: 'wrap' }}>
             {v.stolen ? <Badge text="Reported stolen" kind="danger" /> : null}
             {v.demo ? <Badge text="Example" kind="warn" /> : null}

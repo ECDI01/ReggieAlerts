@@ -43,7 +43,7 @@ function GarageList() {
               {v.photo ? <Image source={{ uri: v.photo }} style={{ width: 72, height: 72, borderRadius: radius.md }} /> : null}
               <View style={{ flex: 1 }}>
                 <H2>{[v.year, v.make, v.model].filter(Boolean).join(' ') || v.rego}</H2>
-                <Plate text={`${v.rego} · ${v.state}`} />
+                <Plate text={String(v.rego)} state={String(v.state)} />
               </View>
               <View style={{ gap: 6, alignItems: 'flex-end' }}>
                 {v.stolen ? <Badge text="Stolen" kind="danger" /> : null}

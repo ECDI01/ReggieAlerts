@@ -72,7 +72,7 @@ export function BottomNav({ active, onPress }: { active?: string; onPress?: (nam
             accessibilityState={{ selected: on }}
             accessibilityLabel={t.name === 'messages' && unread ? `${t.label}, ${unread} unread` : t.label}
             onPress={() => (onPress ? onPress(t.name) : router.navigate(t.path as any))}
-            style={({ pressed }) => [{ flex: 1, alignItems: 'center', paddingVertical: 2 }, pressed && { opacity: 0.7 }]}
+            style={({ pressed }) => [{ flex: 1, alignItems: 'center', paddingVertical: 2, paddingHorizontal: 1, minWidth: 0 }, pressed && { opacity: 0.7 }]}
           >
             <View>
               <Ionicons name={t.icon} size={24} color={tint} />
@@ -82,7 +82,7 @@ export function BottomNav({ active, onPress }: { active?: string; onPress?: (nam
                 </View>
               ) : null}
             </View>
-            <Text style={{ color: tint, fontSize: 11, fontWeight: on ? '800' : '600', marginTop: 2 }}>{t.label}</Text>
+            <Text style={{ color: tint, fontSize: 10, fontWeight: on ? '800' : '600', marginTop: 2 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.15}>{t.label}</Text>
           </Pressable>
         );
       })}
