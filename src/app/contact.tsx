@@ -1,8 +1,10 @@
 import { Stack } from 'expo-router';
 import React, { useState } from 'react';
-import { Button, Choice, Field, Label, Notice, Screen } from '../components/ui';
+import { Linking, Text } from 'react-native';
+import { Button, Choice, Field, Label, Notice, P, Screen } from '../components/ui';
 import { api, errorText } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { colors } from '../lib/theme';
 
 const TOPICS = [
   ['general', 'General'],
@@ -17,7 +19,8 @@ const TOPICS = [
 ].map(([value, label]) => ({ value, label }));
 
 export default function Contact() {
-  const { signedIn, user } = useAuth();
+  const { signedIn, user, config } = useAuth();
+  const teamEmail = String(config?.contact?.email || 'ecdi@mail.com');
   const [topic, setTopic] = useState('general');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -46,6 +49,13 @@ export default function Contact() {
     <Screen>
       <Stack.Screen options={{ title: 'Contact us' }} />
       {msg ? <Notice kind={msg.kind} text={msg.text} /> : null}
+      <P muted style={{ marginBottom: 12 }}>
+        Send us a message below, or email{' '}
+        <Text style={{ fontWeight: '800', color: colors.magenta }} onPress={() => Linking.openURL(`mailto:${teamEmail}`)} accessibilityRole="link">
+          {teamEmail}
+        </Text>
+        . We reply by email and don't take phone calls.
+      </P>
       <Label>What's it about?</Label>
       <Choice options={TOPICS} value={topic} onChange={setTopic} />
       {!signedIn ? (

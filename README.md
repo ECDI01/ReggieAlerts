@@ -1,4 +1,4 @@
-# Reggie Alerts app — version 1.1.9
+# Reggie Alerts app — version 1.1.10
 
 The Android (and later iPhone) app for Reggie. Built with Expo. It talks to the
 website through the app API added in plugin 4.0.0:
@@ -36,6 +36,7 @@ by 1, for every build you upload to Google Play.
 - **iPhone:** every push runs *Build iPhone app*, which checks the iPhone app builds and saves a Simulator copy with the run. Installing on a real iPhone needs an Apple Developer account (Apple's rule); once there is one, the signing and TestFlight step gets added to `.github/workflows/build-ios.yml`.
 
 ## Changes
+- 1.1.10: Contact us shows the team's email address (ecdi@mail.com, set on the website). No phone number.
 - 1.1.9: No real names or phone numbers: sign up with a username, email and password; profile is just a username; visitors' name/contact fields, car profile name/phone switches and car sale phone removed; business listings and claims no longer ask for your name. Page titles shrink to fit beside the logo; bottom menu labels ignore the phone's text size so they always fit. Needs website plugin 4.4.17.
 - 1.1.8: Bottom menu labels smaller so they fit on one line; state shown outside the rego plate; stolen vehicles search by state, city, suburb and surrounding distance; suburb/city/state on the stolen report form; marking a message as fake no longer blocks the sender unless the owner switches on "Also stop this sender messaging me". Needs website plugin 4.4.16.
 - 1.1.7: "Show my name to the owner" switch when signed in (otherwise the owner sees "From a registered member"); red heading on car messages and black headings on car sale and business messages; Reggie Alerts logo always on the left of the header with the page title centred; fuel economy counts top-ups too. Needs website plugin 4.4.15.
