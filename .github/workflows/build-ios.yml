@@ -22,7 +22,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # GitHub's Apple Silicon Macs are often fully booked (the build sits waiting, then is
+    # cancelled). The Intel Macs have the same macOS 26 and Xcode 26 and are usually free.
+    runs-on: macos-26-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
