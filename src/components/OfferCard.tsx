@@ -7,7 +7,33 @@ import { colors, radius, space } from '../lib/theme';
  * The current business listing price as a sale price marked down from the
  * standard price (offer from biz/offer or app/config.business). Tiers are never shown.
  */
+/** True while the first businesses (20 by default) can still list free for life. */
+export function freeLifeOpen(offer: any): boolean {
+  return Number(offer?.free_life?.left ?? 0) > 0;
+}
+
+/** The launch offer: free for life for the first businesses. */
+export function FreeLifeCard({ offer }: { offer: any }) {
+  const total = Number(offer?.free_life?.total ?? 20);
+  const left = Number(offer?.free_life?.left ?? 0);
+  return (
+    <View style={{ backgroundColor: colors.charcoal, borderLeftWidth: 6, borderLeftColor: colors.magenta, padding: space.lg, marginBottom: space.md }}>
+      <Text style={{ color: colors.magenta, fontWeight: '800', letterSpacing: 1, fontSize: 12 }}>LAUNCH OFFER</Text>
+      <Text style={{ color: colors.white, fontSize: 20, fontWeight: '800', marginTop: 4 }}>Free for life for our first {total} businesses</Text>
+      <Text style={{ color: colors.white, fontSize: 30, fontWeight: '800', marginTop: 6 }}>
+        $0<Text style={{ fontSize: 15, fontWeight: '600' }}> forever</Text>
+      </Text>
+      <Text style={{ color: '#CCCCCC', marginTop: 6, fontSize: 14 }}>No card, no trial that runs out, no end date. Free for as long as you keep your account.</Text>
+      <Text style={{ color: colors.magenta, fontWeight: '800', marginTop: 8 }}>
+        {left < total ? 'Only ' : ''}
+        {left} of {total} free spots left
+      </Text>
+    </View>
+  );
+}
+
 export function OfferCard({ offer, cycle }: { offer: any; cycle: 'monthly' | 'annual' }) {
+  if (freeLifeOpen(offer)) return <FreeLifeCard offer={offer} />;
   if (!offer || !offer.price) return null;
   const yearly = cycle === 'annual';
   const now = yearly ? offer.year_price : offer.price;

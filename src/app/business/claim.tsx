@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, Text } from 'react-native';
-import { OfferCard } from '../../components/OfferCard';
+import { freeLifeOpen, OfferCard } from '../../components/OfferCard';
 import { Button, Choice, Field, Label, Notice, P, Screen } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -51,8 +51,12 @@ export default function ClaimBusiness() {
     <Screen>
       <Stack.Screen options={{ title: 'Claim this business' }} />
       <P muted style={{ marginBottom: space.md }}>We check every claim to make sure it comes from the business owner or manager.</P>
-      <Label>How would you like to pay?</Label>
-      <Choice options={[{ value: 'monthly', label: 'Monthly' }, { value: 'annual', label: 'Yearly' }]} value={cycle} onChange={setCycle} />
+      {freeLifeOpen(offer) ? null : (
+        <>
+          <Label>How would you like to pay?</Label>
+          <Choice options={[{ value: 'monthly', label: 'Monthly' }, { value: 'annual', label: 'Yearly' }]} value={cycle} onChange={setCycle} />
+        </>
+      )}
       <OfferCard offer={offer} cycle={cycle} />
       <Field label="Your role" value={f.role} onChangeText={set('role')} placeholder="e.g. Owner, Manager" />
       <Field label="Business email" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" />

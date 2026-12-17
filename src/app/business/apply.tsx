@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, Stack } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, Text } from 'react-native';
-import { OfferCard } from '../../components/OfferCard';
+import { freeLifeOpen, OfferCard } from '../../components/OfferCard';
 import { Button, Choice, Field, Label, Notice, Screen } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -68,15 +68,19 @@ export default function ApplyBusiness() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'List your business' }} />
-      <Label>How would you like to pay?</Label>
-      <Choice
-        options={[
-          { value: 'monthly', label: 'Monthly' },
-          { value: 'annual', label: 'Yearly (more free days)' },
-        ]}
-        value={cycle}
-        onChange={setCycle}
-      />
+      {freeLifeOpen(offer) ? null : (
+        <>
+          <Label>How would you like to pay?</Label>
+          <Choice
+            options={[
+              { value: 'monthly', label: 'Monthly' },
+              { value: 'annual', label: 'Yearly (more free days)' },
+            ]}
+            value={cycle}
+            onChange={setCycle}
+          />
+        </>
+      )}
       <OfferCard offer={offer} cycle={cycle} />
       <Field label="Business name" value={f.business} onChangeText={set('business')} />
       {cats.length ? (
@@ -116,7 +120,7 @@ export default function ApplyBusiness() {
         </Text>
       </Pressable>
       {error ? <Notice text={error} /> : null}
-      <Button title="List my business" onPress={submit} busy={busy} disabled={!f.business || !f.category || !f.phone || !f.suburb} />
+      <Button title={freeLifeOpen(offer) ? 'Claim my free-for-life spot' : 'List my business'} onPress={submit} busy={busy} disabled={!f.business || !f.category || !f.phone || !f.suburb} />
     </Screen>
   );
 }

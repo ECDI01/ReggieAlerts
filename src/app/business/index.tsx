@@ -69,6 +69,7 @@ export default function MyBusinesses() {
 
   const payLine = (b: any) => {
     const g: StoreInfo = b.iap ?? {};
+    if (b.plan === 'gifted' && b.free_life) return 'Free for life: nothing to pay, ever, while you keep your account';
     if (b.plan === 'gifted') return b.gift_until ? `Free listing until ${niceDate(b.gift_until)}` : 'Free listing';
     if (b.plan !== 'paid') return '';
     if (g.store) {
