@@ -1,4 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
+import { ConfirmEmail } from '../../components/ConfirmEmail';
 import React, { useCallback, useState } from 'react';
 import { Image, View } from 'react-native';
 import { SignInPrompt } from '../../components/SignInPrompt';
@@ -24,6 +25,7 @@ function GarageList() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={pull}>
+      <ConfirmEmail />
       {m.tier_label ? (
         <P muted style={{ marginBottom: space.md }}>
           {m.tier_label}

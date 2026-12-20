@@ -59,7 +59,6 @@ export default function More() {
         {me?.user?.is_mech ? <Row icon="document-text-outline" title="Customer logbooks" sub="Add services to your customers' logbooks" onPress={() => router.push('/business/logbooks')} /> : null}
         <Row icon="pricetags-outline" title="Cars for sale" onPress={() => router.push('/sales')} />
         <Row icon="warning-outline" title="Stolen vehicles" onPress={() => router.push('/stolen')} />
-        <Row icon="gift-outline" title="Prize draws" onPress={() => router.push('/draws')} />
         <Row icon="shield-checkmark-outline" title="Check a logbook certificate" onPress={() => router.push('/verify')} />
       </Group>
 

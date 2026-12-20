@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import React, { useState } from 'react';
+import { ConfirmEmail } from '../components/ConfirmEmail';
 import { Button, Field, Notice, P, Screen } from '../components/ui';
 import { api, errorText } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -30,6 +31,7 @@ export default function Profile() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Profile' }} />
+      <ConfirmEmail />
       {msg ? <Notice kind={msg.kind} text={msg.text} /> : null}
       <Field
         label="Username"
@@ -39,7 +41,7 @@ export default function Profile() {
         autoCorrect={false}
         hint="The only name other people see. Use a nickname, not your real name."
       />
-      <P muted style={{ marginBottom: space.lg }}>Email: {String(profile.email ?? user?.email ?? '')} (never shown to anyone)</P>
+      <P muted style={{ marginBottom: space.lg }}>Email: {String(profile.email ?? user?.email ?? '')} (never shown to anyone){profile.email_confirmed ? ' · confirmed' : ''}</P>
       <Button title="Save" onPress={save} busy={busy} disabled={!username.trim()} />
     </Screen>
   );

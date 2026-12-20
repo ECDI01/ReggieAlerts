@@ -61,6 +61,9 @@ export default function Register() {
           .
         </Text>
       </Pressable>
+      <P muted style={{ fontSize: 13, lineHeight: 19, marginBottom: space.md }}>
+        We never ask for your real name. To keep everyone safe, we keep a private record of how each account uses Reggie Alerts, so misuse can be traced and reported to police if needed. We'll email you a link to confirm your email address.
+      </P>
       {error ? <Notice text={error} /> : null}
       <Button title="Create account" onPress={() => submit()} busy={busy} disabled={!username || !email || !password} />
       <View style={{ height: space.sm }} />

@@ -257,12 +257,13 @@ export function Select({
                     }}
                     style={({ pressed }) => [
                       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, paddingHorizontal: space.lg, borderTopWidth: 1, borderTopColor: colors.line },
-                      on && { backgroundColor: colors.magentaTint },
-                      pressed && { backgroundColor: colors.page },
+                      // Every choice on white; only the one picked is red.
+                      { backgroundColor: on ? colors.magenta : colors.white },
+                      pressed && !on && { backgroundColor: colors.page },
                     ]}
                   >
-                    <Text style={{ fontSize: font.body, fontWeight: on ? '800' : '600', color: on ? colors.magenta : colors.text }}>{o.label}</Text>
-                    {on ? <Ionicons name="checkmark" size={20} color={colors.magenta} /> : null}
+                    <Text style={{ fontSize: font.body, fontWeight: on ? '800' : '600', color: on ? colors.white : colors.text }}>{o.label}</Text>
+                    {on ? <Ionicons name="checkmark" size={20} color={colors.white} /> : null}
                   </Pressable>
                 );
               })}
