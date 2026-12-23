@@ -1,142 +1,108 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, Linking, Text, View } from 'react-native';
-import { Badge, Button, Card, H2, Notice, P, Plate, PlateInput, Row, Screen, Select } from '../../components/ui';
-import { api, errorText } from '../../lib/api';
-import { useAuth } from '../../lib/auth';
-import { callPolice, mapOn } from '../../lib/police';
-import { STATES_FALLBACK, toOptions } from '../../lib/helpers';
-import { colors, radius, space } from '../../lib/theme';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Btn, Card, Chips, FormError, H1, Icon, P, Screen, Section } from '../../components/ui';
+import { cleanPlate } from '../../lib/format';
+import { useSession } from '../../lib/session';
+import { C, F, S } from '../../lib/theme';
 
-export default function FindOwner() {
-  const { config, user } = useAuth();
-  const states = toOptions(config?.states?.length ? config.states : STATES_FALLBACK);
+const STATES = ['QLD', 'NSW', 'VIC', 'SA', 'WA', 'TAS', 'ACT', 'NT'];
+
+export default function Find() {
+  const { config, me } = useSession();
   const [rego, setRego] = useState('');
-  // Starts on QLD (or the website's default state if QLD isn't offered).
-  const startState = states.some((o) => o.value === 'QLD') ? 'QLD' : String(config?.default_state ?? states[0]?.value ?? 'QLD');
-  const [state, setState] = useState<string>(startState);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<any>(null);
+  const [state, setState] = useState(me?.vehicles?.[0]?.state || 'QLD');
+  const [err, setErr] = useState('');
+  const states = config?.states?.length ? config.states : STATES;
 
-  const search = async () => {
-    const plate = rego.replace(/\s+/g, '').toUpperCase();
-    if (!plate) return setError('Type a number plate first.');
-    setBusy(true);
-    setError(null);
-    setResult(null);
-    try {
-      const r = await api.get('search', { rego: plate, state });
-      setResult({ ...r, _rego: plate, _state: state });
-    } catch (e) {
-      setError(errorText(e));
-    } finally {
-      setBusy(false);
-    }
+  const look = () => {
+    const r = rego.replace(/\s+/g, '');
+    if (r.length < 2) return setErr('Type the number plate (at least 2 letters or numbers).');
+    setErr('');
+    router.push({ pathname: '/lookup', params: { rego: r, state } });
   };
 
-  // Exact matches only: same plate and the same state that was searched.
-  const norm = (t: any) => String(t ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const matches: any[] = (result?.vehicles ?? []).filter(
-    (v: any) => norm(v.rego) === norm(result?._rego) && String(v.state).toUpperCase() === String(result?._state).toUpperCase(),
-  );
-
   return (
-    <Screen>
-      <View style={{ backgroundColor: colors.charcoal, borderRadius: radius.lg, padding: space.xl, marginBottom: space.lg, overflow: 'hidden' }}>
-        <Text style={{ color: colors.white, fontSize: 24, fontWeight: '800', }}>
-          {user?.first_name ? `Hi ${user.first_name}.` : 'Need to reach a car owner?'}
-        </Text>
-        <Text style={{ color: '#CCCCCC', fontSize: 15, marginTop: 6, marginBottom: space.lg }}>
-          Lights left on, blocking a driveway, damage, or something worse — type the plate and send the owner a message.
-          Their details stay private.
-        </Text>
-        <View style={{ marginBottom: space.md }}>
-          <PlateInput value={rego} onChangeText={(t) => setRego(t.toUpperCase())} placeholder="123ABC" returnKeyType="search" onSubmitEditing={search} />
-        </View>
-        <Select
-          options={states}
-          value={state}
-          onChange={setState}
-          title="Which state is the plate from?"
-          accessibilityLabel={`State: ${state}`}
-          kind="primary"
-          style={{ marginBottom: space.md }}
-        />
-        <Button title="Look up plate" icon="search" onPress={search} busy={busy} />
+    <Screen title="Find a car's owner">
+      <View style={{ gap: 6 }}>
+        <H1>Need to reach a car's owner?</H1>
+        <P sub>Type the plate and send them a message. Their details stay private, and so do yours.</P>
       </View>
 
-      {error ? <Notice text={error} /> : null}
-
-      {result && !matches.length ? (
-        <Card>
-          <Plate center text={String(result._rego)} state={String(result._state)} />
-          <P style={{ marginTop: space.sm }}>
-            This plate isn't registered on Reggie Alerts in that state yet, so we can't reach the owner. If it's urgent, call 000 (or Policelink 131 444).
-          </P>
-        </Card>
-      ) : null}
-      {matches.map((v: any, i: number) => (
-        <Card key={`${v.rego}-${v.state}-${i}`}>
-          <Plate center text={String(v.rego)} state={String(v.state)} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: space.sm, marginBottom: space.sm, flexWrap: 'wrap' }}>
-            {v.stolen ? <Badge text="Reported stolen" kind="danger" /> : null}
-            {v.demo ? <Badge text="Example" kind="warn" /> : null}
-          </View>
-          {v.photo ? (
-            <Image
-              source={{ uri: String(v.photo) }}
-              style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md, backgroundColor: colors.line, marginBottom: space.sm }}
-              resizeMode="cover"
-              accessibilityLabel={`Photo of ${[v.colour, v.make, v.model].filter(Boolean).join(' ') || 'the car'}`}
-            />
-          ) : null}
-          <P style={{ fontWeight: '700' }}>{[v.year, v.colour, v.make, v.model].filter(Boolean).join(' ')}</P>
-          {Array.isArray(v.features) && v.features.length ? <P muted>{v.features.join(' · ')}</P> : null}
-          {v.stolen ? (
-            <Notice
-              kind="warn"
-              text={
-                mapOn(config, result)
-                  ? "This vehicle has been reported stolen. Don't approach anyone. Report a sighting so the owner and police know where it is."
-                  : `This vehicle has been reported stolen. Don't approach anyone. If it's happening now, call 000. Otherwise report it to police.${v.police_ref ? ` Police report number: ${v.police_ref}.` : ''}`
-              }
-            />
-          ) : null}
-          <View style={{ height: space.sm }} />
-          {v.stolen && v.report_id ? (
-            mapOn(config, result) ? (
-              <Button title="Report a sighting" icon="eye" onPress={() => router.push({ pathname: '/stolen', params: { sighting: String(v.report_id) } })} />
-            ) : (
-              <Button title="Report a sighting" kind="danger" icon="call" onPress={() => callPolice(config)} />
-            )
-          ) : null}
-          <Button
-            title="Message the owner"
-            kind={v.stolen ? 'outline' : 'primary'}
-            icon="chatbubble-ellipses"
-            onPress={() =>
-              router.push({
-                pathname: '/message',
-                params: { rego: v.rego, state: v.state, photo: v.photo ? String(v.photo) : '', desc: [v.year, v.colour, v.make, v.model].filter(Boolean).join(' ') },
-              })
-            }
+      <Card style={{ gap: S.lg }}>
+        <Text style={s.label}>Number plate</Text>
+        <View style={s.plateWrap}>
+          <TextInput
+            value={rego}
+            onChangeText={(t) => setRego(cleanPlate(t))}
+            placeholder="ABC123"
+            placeholderTextColor="#C4C4C4"
+            autoCapitalize="characters"
+            autoCorrect={false}
+            returnKeyType="search"
+            onSubmitEditing={look}
+            accessibilityLabel="Number plate"
+            style={s.plate}
+            maxLength={10}
           />
-        </Card>
-      ))}
-      {result?.other_matches ? <P muted>Plates matched but not the details you typed.</P> : null}
+          <Text style={s.plateState}>{state}</Text>
+        </View>
+        <Chips label="State" options={states} value={[state]} onChange={(v) => setState(v[0] ?? state)} />
+        <FormError message={err} />
+        <Btn label="Look up plate" icon="search" onPress={look} />
+      </Card>
 
-      <H2 style={{ marginTop: space.md }}>Around Reggie Alerts</H2>
-      <View style={{ borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.line }}>
-        <Row icon="warning-outline" title="Stolen vehicles" sub={mapOn(config, result) ? "See reported stolen cars and report sightings" : "See reported stolen cars and how to report a sighting"} onPress={() => router.push('/stolen')} />
-        <Row icon="pricetags-outline" title="Cars for sale" sub="Browse cars with real service history" onPress={() => router.push('/sales')} />
-        <Row icon="shield-checkmark-outline" title="Check a logbook certificate" sub="Confirm a Reggie Alerts logbook is genuine" onPress={() => router.push('/verify')} />
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: space.lg }}>
-        <Ionicons name="call-outline" size={16} color={colors.muted} />
-        <P muted style={{ flex: 1, fontSize: 13 }}>In an emergency always call 000 first.</P>
-      </View>
+      <Section title="How it works">
+        <View style={{ gap: 0 }}>
+          {[
+            ['search', 'Look up the plate', 'We check if the owner is on Reggie Alerts.'],
+            ['message-square', 'Send a message', 'Pick what happened (lights left on, a flat tyre, damage…) and add a note.'],
+            ['bell', 'The owner is told', 'They get a notification straight away. Nobody sees anyone\'s name, phone or address.'],
+          ].map(([icon, t, b], i) => (
+            <View key={i} style={s.step}>
+              <View style={s.stepIcon}>
+                <Icon name={icon as any} color={C.white} size={18} />
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontWeight: '800', fontSize: F.body, color: C.text }}>{t}</Text>
+                <Text style={{ fontSize: F.small, color: C.sub, lineHeight: 18 }}>{b}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      </Section>
+
+      {!me ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/register')} style={({ pressed }) => [s.promo, pressed && { opacity: 0.9 }]}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={{ color: C.white, fontWeight: '900', fontSize: F.large }}>Add your own car</Text>
+            <Text style={{ color: '#CFCFCF', fontSize: F.small, lineHeight: 18 }}>Free for up to {config?.membership?.free_vehicles ?? 2} cars. Get messaged if someone spots a problem.</Text>
+          </View>
+          <Icon name="arrow-right" color={C.white} />
+        </Pressable>
+      ) : null}
     </Screen>
   );
 }
+
+const s = StyleSheet.create({
+  label: { fontSize: F.small, fontWeight: '800', color: C.text, marginBottom: -8 },
+  plateWrap: { alignItems: 'center', gap: 4 },
+  plate: {
+    alignSelf: 'stretch',
+    backgroundColor: C.white,
+    borderWidth: 3,
+    borderColor: C.black,
+    borderRadius: 10,
+    textAlign: 'center',
+    fontSize: 38,
+    fontWeight: '900',
+    letterSpacing: 4,
+    color: C.black,
+    paddingVertical: 10,
+  },
+  plateState: { fontSize: 13, fontWeight: '900', letterSpacing: 2, color: C.text },
+  step: { flexDirection: 'row', gap: S.md, alignItems: 'flex-start', backgroundColor: C.white, padding: S.md, borderBottomWidth: 1, borderBottomColor: C.line },
+  stepIcon: { width: 34, height: 34, backgroundColor: C.red, alignItems: 'center', justifyContent: 'center' },
+  promo: { backgroundColor: C.black, padding: S.lg, flexDirection: 'row', alignItems: 'center', gap: S.md },
+});

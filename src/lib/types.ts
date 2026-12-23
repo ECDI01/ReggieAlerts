@@ -1,0 +1,100 @@
+export type User = {
+  username: string;
+  email: string;
+  email_confirmed: boolean;
+  is_staff: boolean;
+  is_mech: boolean;
+};
+
+export type Vehicle = {
+  id: number;
+  rego: string;
+  state: string;
+  make: string;
+  model: string;
+  colour: string;
+  year: number | null;
+  features: string[];
+  stolen: boolean;
+  photo: string;
+  status: string; // active | disputed | rejected | pending
+  verified: boolean;
+  proof_required: boolean;
+  unread: number;
+  verification: string | null; // pending | approved | rejected
+  review_note: string;
+  pending_logs: number;
+  mech_requests: number;
+};
+
+export type Membership = {
+  tier_label: string;
+  allowance: number;
+  used: number;
+  free: number;
+  extra: number;
+  next_price: number | string;
+  upgrade_url: string;
+};
+
+export type Me = {
+  user: User;
+  vehicles: Vehicle[];
+  membership: Membership;
+  messages?: { total?: number };
+};
+
+export type Config = {
+  brand: string;
+  pages: Record<string, string>;
+  contact: { email: string; url: string };
+  stolen: { map: boolean; police_tel: string; police_phone: string; police_label: string };
+  human_check: string;
+  states: string[];
+  message_types: Record<string, string>;
+  message_starters: Record<string, string>;
+  sales: {
+    body: string[];
+    transmission: string[];
+    fuel: string[];
+    drive: string[];
+    price_type: Record<string, string>;
+  };
+  membership: { free_vehicles: number; extra_price: string };
+  min_app_version?: string;
+};
+
+export type Log = {
+  id: number;
+  date: string;
+  type: string;
+  types: string[];
+  status: 'approved' | 'pending' | 'declined';
+  odometer: number | null;
+  cost: number;
+  provider: string;
+  notes: string;
+  by_mechanic: boolean;
+  author: string;
+  files: { name: string; url: string }[];
+};
+
+export type Fuel = { id: number; date: string; odometer: number; litres: number; cost: number; full: boolean };
+
+export type Reminder = { id: number; title: string; due_date: string | null; due_odometer: number | null; repeat_months: number };
+
+export type Stats = {
+  total_spend: number;
+  service_spend: number;
+  fuel_spend: number;
+  km_tracked: number;
+  cost_per_km: number | null;
+  service_count: number;
+  avg_service_days: number | null;
+  l_per_100km: number | null;
+  latest_odometer: number | null;
+  monthly: { month: string; spend: number }[];
+  upcoming: { title: string; due_date: string | null; due_odometer: number | null }[];
+};
+
+export type Match = Partial<Vehicle> & { rego: string; state: string; report_id?: number; police_ref?: string; demo?: boolean };

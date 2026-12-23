@@ -1,150 +1,74 @@
-import { Ionicons } from '@expo/vector-icons';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
-import { Image, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useMemo, useRef, useState } from 'react';
+import { Text, View } from 'react-native';
 import { HumanCheck } from '../components/HumanCheck';
-import { Button, Card, Field, Label, Notice, P, Plate, Screen, Select, Toggle } from '../components/ui';
+import { Btn, Chips, Field, FormError, Note, Plate, Screen, Toggle } from '../components/ui';
 import { api, errorText } from '../lib/api';
-import { useAuth } from '../lib/auth';
-import { toOptions } from '../lib/helpers';
-import { colors, radius, space } from '../lib/theme';
+import { useSession } from '../lib/session';
+import { C, F, S } from '../lib/theme';
 
-const FALLBACK_TYPES = [
-  { value: 'lightson', label: 'Lights left on' },
-  { value: 'tyre', label: 'You have a flat tyre' },
-  { value: 'window', label: 'Your window is down' },
-  { value: 'move', label: 'Please move your vehicle' },
-  { value: 'check', label: 'Please check your vehicle' },
-  { value: 'accident', label: 'I witnessed your accident' },
-  { value: 'damage', label: 'I witnessed damage to your vehicle' },
-  { value: 'other', label: 'Other reason - Please contact me' },
-];
-
-export default function SendMessage() {
-  const { rego, state, photo, desc } = useLocalSearchParams<{ rego: string; state: string; photo?: string; desc?: string }>();
-  const { config, signedIn, user } = useAuth();
-  const types = config?.message_types ? toOptions(config.message_types) : FALLBACK_TYPES;
-  const [type, setType] = useState(types[0]?.value ?? 'other');
-  const [message, setMessage] = useState(() => String(config?.message_starters?.[types[0]?.value ?? ''] ?? ''));
-  // Members choose whether the owner sees their name; otherwise it says "From a registered member".
+export default function Message() {
+  const { rego = '', state = '', car = '' } = useLocalSearchParams<{ rego: string; state: string; car?: string }>();
+  const { config, user } = useSession();
+  const types = useMemo(() => Object.entries(config?.message_types ?? {}).map(([value, label]) => ({ value, label })), [config]);
+  const [type, setType] = useState('');
+  const [body, setBody] = useState('');
   const [showName, setShowName] = useState(false);
-  const starters: Record<string, string> = config?.message_starters ?? {};
-  // Fill the message box with ready-to-send wording until the person types their own.
-  const [typed, setTyped] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState<string | boolean>(false);
-  const [checking, setChecking] = useState(false);
+  const [err, setErr] = useState('');
+  const [check, setCheck] = useState(false);
+  const started = useRef(Date.now());
 
-  const needsCheck = !signedIn && !!config?.human_check;
+  const pick = (t: string) => {
+    const starters = config?.message_starters ?? {};
+    const was = starters[type] ?? '';
+    if (!body.trim() || body === was) setBody(starters[t] ?? '');
+    setType(t);
+  };
 
-  const submit = async (cf_token?: string) => {
-    if (needsCheck && !cf_token) return setChecking(true);
+  const send = async (cf_token?: string) => {
+    if (!type) return setErr('Choose what the message is about.');
+    if (body.trim().length < 10) return setErr('Please write a little more detail (at least 10 characters).');
+    if (!user && config?.human_check && !cf_token) return setCheck(true);
+    setErr('');
     setBusy(true);
-    setError(null);
     try {
-      const r = await api.post('message', {
-        rego,
-        state,
-        type,
-        body: message,
-        show_name: signedIn && showName ? 1 : 0,
-        cf_token,
-      });
-      setSent(r?.message ?? true);
+      await api.post('message', { rego, state, type, body, show_name: user && showName ? 1 : 0, started: started.current, cf_token });
+      router.replace({ pathname: '/sent', params: { rego, state } });
     } catch (e) {
-      setError(errorText(e));
+      setErr(errorText(e));
     } finally {
       setBusy(false);
     }
   };
 
-  if (sent) {
-    return (
-      <View style={{ flex: 1, backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center', padding: space.xl }}>
-        <Stack.Screen options={{ title: 'Message sent' }} />
-        <View
-          accessible
-          accessibilityLabel="Message sent"
-          style={{ width: 120, height: 120, borderRadius: 60, backgroundColor: colors.magenta, alignItems: 'center', justifyContent: 'center', marginBottom: space.lg }}
-        >
-          <Ionicons name="checkmark" size={80} color={colors.white} />
-        </View>
-        <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text, textAlign: 'center' }}>Message sent.</Text>
-        <Text style={{ fontSize: 17, color: colors.text, textAlign: 'center', marginTop: space.sm, marginBottom: space.xl }}>
-          Thanks for looking out for your community.
-        </Text>
-        <Button title="Done" onPress={() => router.back()} style={{ alignSelf: 'stretch' }} />
-      </View>
-    );
-  }
-
   return (
-    <Screen>
-      <Stack.Screen options={{ title: 'Message the owner' }} />
-      <Card>
-        {photo ? (
-          <Image
-            source={{ uri: String(photo) }}
-            style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md, backgroundColor: colors.line, marginBottom: space.sm }}
-            resizeMode="cover"
-            accessibilityLabel={`Photo of ${desc || 'the car'}`}
-          />
-        ) : null}
-        <Plate center text={String(rego ?? '')} state={String(state ?? '')} />
-        {desc ? <P style={{ fontWeight: '700', marginTop: space.sm }}>{desc}</P> : null}
-        <P muted style={{ marginTop: space.sm }}>
-          The owner never sees who you are. Don't put your name or phone number in the message.
-        </P>
-      </Card>
-      <Label>What's happening?</Label>
-      <Select
-        options={types}
-        value={type}
-        onChange={(t) => {
-          setType(t);
-          if (!typed || !message.trim()) {
-            setMessage(String(starters[t] ?? ''));
-            setTyped(false);
-          }
-        }}
-        title="What's happening?"
-        kind="primary"
-        style={{ marginBottom: space.md }}
-      />
-      <Field
-        label="Message"
-        value={message}
-        onChangeText={(t) => {
-          setMessage(t);
-          setTyped(true);
-        }}
-        multiline
-        placeholder="e.g. Your headlights are on in the Woolworths car park, level 2."
-        hint="At least 10 characters."
-      />
-      {signedIn ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, marginBottom: space.md }}>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontWeight: '700', color: colors.text }}>Show my username to the owner</Text>
-            <Text style={{ color: colors.muted, fontSize: 13 }}>
-              {showName ? `They'll see it's from ${String(user?.username || user?.first_name || 'you')}.` : 'They\'ll see "From a registered member".'}
-            </Text>
-          </View>
-          <Toggle value={showName} onValueChange={setShowName} accessibilityLabel="Show my username to the owner" />
-        </View>
-      ) : null}
-      {!signedIn ? <P muted style={{ marginBottom: space.md }}>You're anonymous: the owner sees "From a witness".</P> : null}
-      {error ? <Notice text={error} /> : null}
-      <Button title="Send message" icon="send" onPress={() => submit()} busy={busy} disabled={message.trim().length < 10} />
-      {needsCheck ? (
+    <Screen title="Message the owner" back footer={<Btn label="Send message" icon="send" busy={busy} onPress={() => send()} />}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+        <Plate rego={rego} state={state} />
+        {car ? <Text style={{ flex: 1, fontSize: F.body, fontWeight: '700', color: C.text }}>{car}</Text> : null}
+      </View>
+
+      <Chips label="What's it about?" options={types} value={type ? [type] : []} onChange={(v) => v[0] && pick(v[0])} />
+
+      <Field label="Your message" value={body} onChangeText={setBody} multiline maxLength={1000} placeholder="Say what you saw, and where." hint="Don't include your phone number or address." />
+
+      {user ? (
+        <Toggle label="Show my username" hint={showName ? `The owner sees it's from ${user.username}.` : 'Off: the owner sees "From a registered member".'} value={showName} onChange={setShowName} />
+      ) : (
+        <Note>The owner won't see who sent this. They can't reply to you, so include everything they need to know.</Note>
+      )}
+
+      <FormError message={err} />
+
+      {config?.human_check ? (
         <HumanCheck
-          url={String(config?.human_check)}
-          visible={checking}
-          onClose={() => setChecking(false)}
+          url={config.human_check}
+          open={check}
+          onClose={() => setCheck(false)}
           onToken={(t) => {
-            setChecking(false);
-            submit(t);
+            setCheck(false);
+            send(t);
           }}
         />
       ) : null}

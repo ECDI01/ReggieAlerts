@@ -1,46 +1,35 @@
 import React from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
-import { colors, space } from '../lib/theme';
+import { C, F, S } from '../lib/theme';
+import { Icon } from './ui';
 
 /**
- * Cloudflare Turnstile bot check. The website page posts the token back with
- * window.ReactNativeWebView.postMessage(token), or "error" if it failed.
+ * The website's "are you human" check (Cloudflare Turnstile), only for people
+ * who aren't signed in. The page posts back a token, or "error".
  */
-export function HumanCheck({
-  url,
-  visible,
-  onToken,
-  onClose,
-}: {
-  url: string;
-  visible: boolean;
-  onToken: (token: string) => void;
-  onClose: () => void;
-}) {
+export function HumanCheck({ url, open, onToken, onClose }: { url: string; open: boolean; onToken: (t: string) => void; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
-        <View style={{ height: 420, backgroundColor: colors.white, borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: 'hidden' }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: space.lg, borderBottomWidth: 1, borderColor: colors.line }}>
-            <Text style={{ fontWeight: '700', fontSize: 16 }}>Quick check you're human</Text>
-            <Pressable onPress={onClose}>
-              <Text style={{ color: colors.magenta, fontWeight: '700' }}>Cancel</Text>
-            </Pressable>
-          </View>
-          {visible ? (
-            <WebView
-              source={{ uri: url }}
-              originWhitelist={['*']}
-              javaScriptEnabled
-              onMessage={(e) => {
-                const t = e.nativeEvent.data;
-                if (t && t !== 'error') onToken(t);
-                else onClose();
-              }}
-            />
-          ) : null}
+    <Modal visible={open} animationType="slide" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: C.white, paddingTop: insets.top }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: S.lg, borderBottomWidth: 1, borderBottomColor: C.line }}>
+          <Text style={{ fontSize: F.large, fontWeight: '900', color: C.text }}>Quick check</Text>
+          <Pressable accessibilityLabel="Close" hitSlop={12} onPress={onClose}>
+            <Icon name="x" size={24} />
+          </Pressable>
         </View>
+        <Text style={{ padding: S.lg, fontSize: F.small, color: C.sub }}>This stops robots sending messages. It only takes a second.</Text>
+        <WebView
+          source={{ uri: url }}
+          style={{ flex: 1 }}
+          onMessage={(e) => {
+            const t = String(e.nativeEvent.data || '');
+            if (t && t !== 'error') onToken(t);
+            else onClose();
+          }}
+        />
       </View>
     </Modal>
   );

@@ -1,59 +1,49 @@
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Button, Card, Field, H2, Notice, P, Screen } from '../components/ui';
+import { Alert } from 'react-native';
+import { Btn, Field, FormError, H1, Note, P, Screen } from '../components/ui';
 import { api, errorText, saveToken } from '../lib/api';
-import { useAuth } from '../lib/auth';
-import { space } from '../lib/theme';
+import { useSession } from '../lib/session';
 
-/** Required by Google Play and the App Store: people can delete their account in the app. */
 export default function DeleteAccount() {
-  const { signOut } = useAuth();
+  const { signOut } = useSession();
   const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState('');
-  const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
 
-  const deleteNow = async () => {
-    setBusy('now');
-    setMsg(null);
-    try {
-      await api.post('app/delete-account', { password });
-      await saveToken(null);
-      await signOut();
-      router.dismissAll();
-    } catch (e) {
-      setMsg({ kind: 'error', text: errorText(e) });
-    } finally {
-      setBusy('');
-    }
-  };
-
-  const byEmail = async () => {
-    setBusy('email');
-    setMsg(null);
-    try {
-      await api.post('privacy/delete-request');
-      setMsg({ kind: 'ok', text: 'We’ve emailed you a link. Your account is deleted once you confirm it.' });
-    } catch (e) {
-      setMsg({ kind: 'error', text: errorText(e) });
-    } finally {
-      setBusy('');
-    }
+  const go = () => {
+    if (!password) return setErr('Enter your password to confirm.');
+    Alert.alert('Delete your account?', 'Your cars, logbooks, messages and listings are deleted for good. This can\'t be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          setBusy(true);
+          setErr('');
+          try {
+            await api.post('app/delete-account', { password });
+            await saveToken(null);
+            await signOut();
+            router.dismissTo('/');
+          } catch (e) {
+            setErr(errorText(e));
+          } finally {
+            setBusy(false);
+          }
+        },
+      },
+    ]);
   };
 
   return (
-    <Screen>
-      <Stack.Screen options={{ title: 'Delete account' }} />
-      {msg ? <Notice kind={msg.kind} text={msg.text} /> : null}
-      <Card>
-        <H2>This deletes everything</H2>
-        <P muted style={{ marginBottom: space.md }}>
-          Your cars, logbooks, reminders, messages, sale listings and business listings are removed for good. This can't be
-          undone.
-        </P>
-        <Field label="Type your password to confirm" value={password} onChangeText={setPassword} secureTextEntry />
-        <Button title="Delete my account" kind="danger" onPress={deleteNow} busy={busy === 'now'} disabled={!password} />
-      </Card>
-      <Button title="Email me a confirmation link instead" kind="plain" onPress={byEmail} busy={busy === 'email'} />
+    <Screen title="Delete account" back>
+      <H1>Delete your account</H1>
+      <P sub>This deletes your account and everything in it: your cars, logbooks, fuel records, reminders, messages and car sale listings.</P>
+      <Note kind="warn">If you have a paid business listing through the App Store or Google Play, cancel the subscription in your store settings too.</Note>
+      <Field label="Your password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" />
+      <FormError message={err} />
+      <Btn label="Delete my account" busy={busy} onPress={go} />
     </Screen>
   );
 }

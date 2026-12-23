@@ -1,81 +1,75 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import { HumanCheck } from '../components/HumanCheck';
-import { Button, Field, H1, Notice, P, Screen } from '../components/ui';
+import { Btn, Field, FormError, H1, Note, P, Screen, Toggle } from '../components/ui';
 import { errorText } from '../lib/api';
-import { useAuth } from '../lib/auth';
-import { openPage, pageLink } from '../lib/links';
-import { turnOnPush } from '../lib/push';
-import { colors, space } from '../lib/theme';
+import { useSession } from '../lib/session';
+import { C, F } from '../lib/theme';
 
 export default function Register() {
-  const { register, config } = useAuth();
+  const { register, config } = useSession();
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [checking, setChecking] = useState(false);
+  const [err, setErr] = useState('');
+  const [check, setCheck] = useState(false);
 
-  const submit = async (cf_token?: string) => {
-    if (!/^[A-Za-z0-9._-]{3,20}$/.test(username.trim())) return setError('Usernames are 3 to 20 letters or numbers (you can also use . - _ but no spaces).');
-    if (password.length < 10) return setError('Your password needs at least 10 characters.');
-    if (!agree) return setError('Please agree to the terms and privacy policy.');
-    if (config?.human_check && !cf_token) return setChecking(true);
+  const go = async (cf_token?: string) => {
+    if (!/^[A-Za-z0-9]{3,20}$/.test(username)) return setErr('Usernames are 3 to 20 letters or numbers, with no spaces.');
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setErr('Please enter a valid email address.');
+    if (password.length < 10) return setErr('Use a password of at least 10 characters.');
+    if (!agree) return setErr('Please agree to the Terms of Service and Privacy Policy.');
+    if (config?.human_check && !cf_token) return setCheck(true);
     setBusy(true);
-    setError(null);
+    setErr('');
     try {
-      await register({ username: username.trim(), email: email.trim(), password, cf_token });
-      turnOnPush().catch(() => {});
-      router.back();
+      await register({ username, email: email.trim(), password, cf_token });
+      router.replace('/garage');
     } catch (e) {
-      setError(errorText(e));
+      setErr(errorText(e));
     } finally {
       setBusy(false);
     }
   };
 
+  const link = (k: string) => () => config?.pages?.[k] && Linking.openURL(config.pages[k]);
+
   return (
-    <Screen>
-      <H1>Join Reggie Alerts — it's free</H1>
-      <P muted style={{ marginBottom: space.lg }}>
-        Add your cars so people can reach you, keep your logbook and reminders in one place, and get alerts.
-      </P>
-      <Field label="Username" value={username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} autoComplete="username" hint="A nickname, not your real name. It's the only name other people see." />
-      <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-      <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry hint="At least 10 characters." autoComplete="new-password" />
-      <Pressable onPress={() => setAgree(!agree)} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', marginBottom: space.lg }}>
-        <Ionicons name={agree ? 'checkbox' : 'square-outline'} size={22} color={colors.magenta} />
-        <Text style={{ flex: 1, fontSize: 14, color: colors.text, lineHeight: 20 }}>
-          I agree to the{' '}
-          <Text style={{ color: colors.magenta, fontWeight: '700' }} onPress={() => openPage(pageLink(config, 'terms'))}>
-            terms
-          </Text>{' '}
-          and{' '}
-          <Text style={{ color: colors.magenta, fontWeight: '700' }} onPress={() => openPage(pageLink(config, 'privacy'))}>
-            privacy policy
-          </Text>
-          .
+    <Screen title="Create an account" back>
+      <View style={{ gap: 6 }}>
+        <H1>Join Reggie Alerts</H1>
+        <P sub>Free for up to {config?.membership?.free_vehicles ?? 2} cars. We only ask for a username, email and password.</P>
+      </View>
+      <Note>Don't use your real name as your username. It's the only name other people ever see.</Note>
+      <Field label="Username" value={username} onChangeText={(t) => setUsername(t.replace(/[^A-Za-z0-9]/g, '').slice(0, 20))} autoCapitalize="none" autoCorrect={false} hint="3 to 20 letters or numbers." />
+      <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" hint="Never shown to anyone. We send a link to confirm it." />
+      <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" textContentType="newPassword" hint="At least 10 characters." />
+      <Toggle label="I agree to the terms" value={agree} onChange={setAgree} />
+      <Text style={{ fontSize: F.small, color: C.sub, lineHeight: 19 }}>
+        Read the{' '}
+        <Text style={{ color: C.text, fontWeight: '800', textDecorationLine: 'underline' }} onPress={link('terms')}>
+          Terms of Service
+        </Text>{' '}
+        and{' '}
+        <Text style={{ color: C.text, fontWeight: '800', textDecorationLine: 'underline' }} onPress={link('privacy')}>
+          Privacy Policy
         </Text>
-      </Pressable>
-      <P muted style={{ fontSize: 13, lineHeight: 19, marginBottom: space.md }}>
-        We never ask for your real name. To keep everyone safe, we keep a private record of how each account uses Reggie Alerts, so misuse can be traced and reported to police if needed. We'll email you a link to confirm your email address.
-      </P>
-      {error ? <Notice text={error} /> : null}
-      <Button title="Create account" onPress={() => submit()} busy={busy} disabled={!username || !email || !password} />
-      <View style={{ height: space.sm }} />
-      <Button title="Already have an account? Sign in" kind="plain" onPress={() => router.replace('/sign-in')} />
+        .
+      </Text>
+      <FormError message={err} />
+      <Btn label="Create account" busy={busy} onPress={() => go()} />
+      <Btn kind="ghost" label="Already have an account? Sign in" onPress={() => router.replace('/sign-in')} />
       {config?.human_check ? (
         <HumanCheck
-          url={String(config.human_check)}
-          visible={checking}
-          onClose={() => setChecking(false)}
+          url={config.human_check}
+          open={check}
+          onClose={() => setCheck(false)}
           onToken={(t) => {
-            setChecking(false);
-            submit(t);
+            setCheck(false);
+            go(t);
           }}
         />
       ) : null}

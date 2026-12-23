@@ -1,42 +1,49 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
-import { Button, Field, H1, Notice, P, Screen } from '../components/ui';
+import { View } from 'react-native';
+import { Btn, Field, FormError, H1, P, Screen } from '../components/ui';
 import { errorText } from '../lib/api';
-import { useAuth } from '../lib/auth';
-import { turnOnPush } from '../lib/push';
-import { space } from '../lib/theme';
+import { useSession } from '../lib/session';
+import { S } from '../lib/theme';
 
 export default function SignIn() {
-  const { signIn } = useAuth();
+  const { next } = useLocalSearchParams<{ next?: string }>();
+  const { signIn } = useSession();
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [err, setErr] = useState('');
 
-  const submit = async () => {
+  const go = async () => {
+    if (!login.trim() || !password) return setErr('Enter your username or email, and your password.');
     setBusy(true);
-    setError(null);
+    setErr('');
     try {
       await signIn(login.trim(), password);
-      turnOnPush().catch(() => {});
-      router.back();
+      if (next) router.replace(next as any);
+      else if (router.canGoBack()) router.back();
+      else router.replace('/garage');
     } catch (e) {
-      setError(errorText(e));
+      setErr(errorText(e));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Screen>
-      <H1>Welcome back</H1>
-      <P muted style={{ marginBottom: space.lg }}>Use the same email and password as the Reggie Alerts website.</P>
-      <Field label="Email" value={login} onChangeText={setLogin} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-      <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" onSubmitEditing={submit} />
-      {error ? <Notice text={error} /> : null}
-      <Button title="Sign in" onPress={submit} busy={busy} disabled={!login || !password} />
-      <Button title="Forgot your password?" kind="plain" onPress={() => router.replace('/forgot')} />
-      <Button title="New here? Create a free account" kind="outline" onPress={() => router.replace('/register')} />
+    <Screen title="Sign in" back>
+      <View style={{ gap: 6 }}>
+        <H1>Welcome back</H1>
+        <P sub>Sign in to see your garage and messages about your cars.</P>
+      </View>
+      <Field label="Username or email" value={login} onChangeText={setLogin} autoCapitalize="none" autoCorrect={false} autoComplete="username" textContentType="username" />
+      <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" onSubmitEditing={go} returnKeyType="go" />
+      <FormError message={err} />
+      <Btn label="Sign in" busy={busy} onPress={go} />
+      <View style={{ gap: S.sm }}>
+        <Btn kind="ghost" label="Forgot your password?" onPress={() => router.push('/forgot')} />
+        <Btn kind="line" label="New here? Create an account" onPress={() => router.replace('/register')} />
+      </View>
     </Screen>
   );
 }

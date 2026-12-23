@@ -2,40 +2,40 @@ import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-// Where the website API lives. Change it in app.json -> expo.extra.apiBase.
+/** The website API (app.json -> expo.extra.apiBase). */
 export const API_BASE: string =
   (Constants.expoConfig?.extra as { apiBase?: string } | undefined)?.apiBase ??
   'https://reggiealerts.com.au/wp-json/reggie/v1/';
 
-export const APP_VERSION: string = Constants.expoConfig?.version ?? '1.0.0';
+export const APP_VERSION: string = Constants.expoConfig?.version ?? '2.0.0';
 
 const TOKEN_KEY = 'reggie_token';
-let memoryToken: string | null = null;
+let token: string | null = null;
 
-export async function loadToken(): Promise<string | null> {
+export async function loadToken() {
   try {
-    memoryToken = await SecureStore.getItemAsync(TOKEN_KEY);
+    token = await SecureStore.getItemAsync(TOKEN_KEY);
   } catch {
-    memoryToken = null;
+    token = null;
   }
-  return memoryToken;
+  return token;
 }
 
-export async function saveToken(token: string | null): Promise<void> {
-  memoryToken = token;
+export async function saveToken(t: string | null) {
+  token = t;
   try {
-    if (token) await SecureStore.setItemAsync(TOKEN_KEY, token);
+    if (t) await SecureStore.setItemAsync(TOKEN_KEY, t);
     else await SecureStore.deleteItemAsync(TOKEN_KEY);
   } catch {
-    // Storage can fail on some emulators; the token still works for this session.
+    // Some emulators can't store secrets. The token still works until the app closes.
   }
 }
 
-export function currentToken(): string | null {
-  return memoryToken;
+export function hasToken() {
+  return !!token;
 }
 
-/** An error from the website, with a plain-English message that can be shown as-is. */
+/** A problem reported by the website. message is plain English, safe to show. */
 export class ApiError extends Error {
   status: number;
   code: string;
@@ -46,29 +46,25 @@ export class ApiError extends Error {
   }
 }
 
-// Called when the site says the token is no longer valid (401).
 let onSignedOut: (() => void) | null = null;
-export function setSignedOutHandler(fn: (() => void) | null) {
+export function whenSignedOut(fn: (() => void) | null) {
   onSignedOut = fn;
 }
 
 type Query = Record<string, string | number | boolean | undefined | null>;
 
-function buildUrl(path: string, query?: Query): string {
-  const clean = path.replace(/^\/+/, '');
-  let url = API_BASE.replace(/\/?$/, '/') + clean;
+export function apiUrl(path: string, query?: Query) {
+  let url = API_BASE.replace(/\/?$/, '/') + path.replace(/^\/+/, '');
   if (query) {
-    const parts: string[] = [];
-    for (const [k, v] of Object.entries(query)) {
-      if (v === undefined || v === null || v === '') continue;
-      parts.push(`${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`);
-    }
+    const parts = Object.entries(query)
+      .filter(([, v]) => v !== undefined && v !== null && v !== '')
+      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`);
     if (parts.length) url += (url.includes('?') ? '&' : '?') + parts.join('&');
   }
   return url;
 }
 
-export function headers(json: boolean): Record<string, string> {
+export function apiHeaders(json: boolean): Record<string, string> {
   const h: Record<string, string> = {
     Accept: 'application/json',
     'X-Reggie-App': '1',
@@ -76,14 +72,14 @@ export function headers(json: boolean): Record<string, string> {
     'X-Reggie-Platform': Platform.OS,
   };
   if (json) h['Content-Type'] = 'application/json';
-  if (memoryToken) {
-    h.Authorization = `Bearer ${memoryToken}`;
-    h['X-Reggie-Token'] = memoryToken;
+  if (token) {
+    h.Authorization = `Bearer ${token}`;
+    h['X-Reggie-Token'] = token;
   }
   return h;
 }
 
-async function handle<T>(res: Response): Promise<T> {
+async function read<T>(res: Response): Promise<T> {
   const text = await res.text();
   let data: any = null;
   try {
@@ -92,90 +88,74 @@ async function handle<T>(res: Response): Promise<T> {
     data = null;
   }
   if (!res.ok) {
-    const message =
+    const msg =
       (data && typeof data.message === 'string' && data.message) ||
-      (res.status >= 500
-        ? 'The Reggie website had a problem. Please try again shortly.'
-        : 'Something went wrong. Please try again.');
-    if (res.status === 401 && memoryToken) {
+      (res.status >= 500 ? 'The Reggie website had a problem. Please try again shortly.' : 'Something went wrong. Please try again.');
+    if (res.status === 401 && token) {
       await saveToken(null);
       onSignedOut?.();
     }
-    throw new ApiError(message, res.status, data?.code ?? 'error');
+    throw new ApiError(msg, res.status, data?.code ?? 'error');
   }
-  if (data === null && text) {
-    throw new ApiError('The website sent an answer the app could not read.', res.status, 'bad_json');
-  }
+  if (data === null && text) throw new ApiError('The website sent an answer the app could not read.', res.status, 'bad_json');
   return data as T;
 }
 
-async function send<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
+async function go<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(buildUrl(path, query), {
+    res = await fetch(apiUrl(path, query), {
       method,
-      headers: headers(body !== undefined),
+      headers: apiHeaders(body !== undefined),
       body: body !== undefined ? JSON.stringify(body) : undefined,
       credentials: 'omit',
     });
   } catch {
     throw new ApiError('No connection. Check your internet and try again.', 0, 'offline');
   }
-  return handle<T>(res);
+  return read<T>(res);
 }
 
-export const api = {
-  get: <T = any>(path: string, query?: Query) => send<T>('GET', path, undefined, query),
-  post: <T = any>(path: string, body: unknown = {}) => send<T>('POST', path, body),
-  del: <T = any>(path: string) => send<T>('DELETE', path),
+export type Upload = { uri: string; name?: string; type?: string };
 
-  /**
-   * Send a form with photos or files (multipart/form-data).
-   * fields: plain values; an array value is sent as name[] for each item.
-   * files: [fieldName, file] pairs. Use "files[]" or "photos[]" for several.
-   */
-  async form<T = any>(
-    path: string,
-    fields: Record<string, string | number | boolean | string[] | undefined | null> = {},
-    files: [string, { uri: string; name?: string; type?: string }][] = [],
-  ): Promise<T> {
+export const api = {
+  get: <T = any>(path: string, query?: Query) => go<T>('GET', path, undefined, query),
+  post: <T = any>(path: string, body: unknown = {}) => go<T>('POST', path, body),
+  del: <T = any>(path: string) => go<T>('DELETE', path),
+
+  /** multipart/form-data with files. An array value is sent as name[] once per item. */
+  async form<T = any>(path: string, fields: Record<string, unknown> = {}, files: [string, Upload][] = []): Promise<T> {
     const form = new FormData();
     for (const [k, v] of Object.entries(fields)) {
       if (v === undefined || v === null) continue;
       if (Array.isArray(v)) v.forEach((x) => form.append(`${k}[]`, String(x)));
       else form.append(k, typeof v === 'boolean' ? (v ? '1' : '0') : String(v));
     }
-    for (const [name, file] of files) {
-      const fname = file.name ?? file.uri.split('/').pop() ?? 'upload.jpg';
-      form.append(name, { uri: file.uri, name: fname, type: file.type ?? 'image/jpeg' } as any);
+    for (const [name, f] of files) {
+      const fname = f.name ?? f.uri.split('/').pop() ?? 'photo.jpg';
+      form.append(name, { uri: f.uri, name: fname, type: f.type ?? 'image/jpeg' } as any);
     }
     let res: Response;
     try {
-      res = await fetch(buildUrl(path), { method: 'POST', headers: headers(false), body: form, credentials: 'omit' });
+      res = await fetch(apiUrl(path), { method: 'POST', headers: apiHeaders(false), body: form, credentials: 'omit' });
     } catch {
       throw new ApiError('No connection. Check your internet and try again.', 0, 'offline');
     }
-    return handle<T>(res);
+    return read<T>(res);
   },
-
-  /** A full URL for links the app opens in the browser (e.g. logbook PDF). */
-  url: (path: string, query?: Query) => buildUrl(path, query),
 };
 
-export function errorText(e: unknown): string {
-  if (e instanceof ApiError) return e.message;
+export function errorText(e: unknown) {
   if (e instanceof Error) return e.message;
   return 'Something went wrong. Please try again.';
 }
 
-/** Compares "1.2.10" style versions. Returns true if a < b. */
-export function versionLessThan(a: string, b: string): boolean {
+/** "1.2.10" < "1.10.0" */
+export function olderThan(a: string, b: string) {
   const pa = a.split('.').map((n) => parseInt(n, 10) || 0);
   const pb = b.split('.').map((n) => parseInt(n, 10) || 0);
   for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const x = pa[i] ?? 0;
-    const y = pb[i] ?? 0;
-    if (x !== y) return x < y;
+    if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) < (pb[i] ?? 0);
   }
   return false;
 }

@@ -1,90 +1,62 @@
 import { router } from 'expo-router';
 import React from 'react';
-import { Alert, Text, View } from 'react-native';
-import { Button, H2, P, Row, Screen } from '../../components/ui';
+import { Alert, Linking, Text, View } from 'react-native';
+import { Btn, Item, Note, Screen, Section } from '../../components/ui';
 import { APP_VERSION } from '../../lib/api';
-import { useAuth } from '../../lib/auth';
-import { openPage, pageLink } from '../../lib/links';
-import { colors, radius, space } from '../../lib/theme';
-
-function Group({ children }: { children: React.ReactNode }) {
-  return <View style={{ borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, marginBottom: space.lg }}>{children}</View>;
-}
+import { useSession } from '../../lib/session';
+import { C, F } from '../../lib/theme';
 
 export default function More() {
-  const { signedIn, user, me, config, signOut } = useAuth();
-  const hasBiz = (me?.my_biz?.items ?? []).length > 0;
-
-  const confirmSignOut = () =>
-    Alert.alert('Sign out?', 'You will stop getting notifications on this phone.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign out', style: 'destructive', onPress: () => signOut() },
-    ]);
-
-  const pages: [string, string][] = [
-    ['faq', 'Help & FAQ'],
-    ['guidelines', 'Community guidelines'],
-    ['terms', 'Terms of use'],
-    ['privacy', 'Privacy policy'],
-  ];
+  const { user, signOut, config } = useSession();
+  const page = (k: string) => () => config?.pages?.[k] && Linking.openURL(config.pages[k]);
+  const email = config?.contact?.email || 'ecdi@mail.com';
 
   return (
-    <Screen>
-      <View style={{ backgroundColor: colors.charcoal, borderRadius: radius.lg, padding: space.lg, marginBottom: space.lg }}>
-        {signedIn ? (
-          <>
-            <Text style={{ color: colors.white, fontSize: 20, fontWeight: '800' }}>{String(user?.username ?? user?.first_name ?? 'Your account')}</Text>
-            <Text style={{ color: '#CCCCCC', marginTop: 2 }}>{String(user?.email ?? '')}</Text>
-          </>
-        ) : (
-          <>
-            <Text style={{ color: colors.white, fontSize: 20, fontWeight: '800', marginBottom: space.md }}>Get more from Reggie Alerts</Text>
-            <Button title="Sign in" onPress={() => router.push('/sign-in')} />
-            <Button title="Create a free account" kind="outline" style={{ borderColor: colors.white }} onPress={() => router.push('/register')} />
-          </>
-        )}
-      </View>
+    <Screen title="More">
+      {user ? (
+        <Section title="Your account">
+          <View>
+            <Item icon="user" title={user.username} sub={user.email} />
+            <Item
+              icon="log-out"
+              title="Sign out"
+              onPress={() =>
+                Alert.alert('Sign out?', undefined, [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Sign out', onPress: () => signOut() },
+                ])
+              }
+            />
+          </View>
+        </Section>
+      ) : (
+        <View style={{ gap: 8 }}>
+          <Btn label="Sign in" onPress={() => router.push('/sign-in')} />
+          <Btn kind="line" label="Create a free account" onPress={() => router.push('/register')} />
+        </View>
+      )}
 
-      {user?.staff || user?.is_staff ? (
-        <>
-          <H2>Staff</H2>
-          <Group>
-            <Row icon="briefcase-outline" title="Staff dashboard" sub="Members, listings, stolen reports, messages and every staff page" onPress={() => router.push('/staff')} />
-          </Group>
-        </>
+      <Note title="New app, more on the way">Messages, local services, car sales, groups and events are coming to this new version of the app soon. You can use them on the website in the meantime.</Note>
+
+      <Section title="Help and legal">
+        <View>
+          <Item icon="mail" title="Email us" sub={email} onPress={() => Linking.openURL(`mailto:${email}`)} />
+          {config?.pages?.faq ? <Item icon="help-circle" title="Questions and answers" onPress={page('faq')} /> : null}
+          {config?.pages?.guidelines ? <Item icon="shield" title="Community guidelines" onPress={page('guidelines')} /> : null}
+          {config?.pages?.terms ? <Item icon="file-text" title="Terms of Service" onPress={page('terms')} /> : null}
+          {config?.pages?.privacy ? <Item icon="lock" title="Privacy Policy" onPress={page('privacy')} /> : null}
+        </View>
+      </Section>
+
+      {user ? (
+        <Section title="Danger zone">
+          <View>
+            <Item icon="trash-2" title="Delete my account" danger onPress={() => router.push('/delete-account')} />
+          </View>
+        </Section>
       ) : null}
 
-      <Group>
-        <Row icon="storefront-outline" title={hasBiz ? 'My business' : 'List your business'} sub={hasBiz ? 'Your listing, payment and enquiries' : 'Get found by local drivers'} onPress={() => router.push('/business')} />
-        {me?.user?.is_mech ? <Row icon="document-text-outline" title="Customer logbooks" sub="Add services to your customers' logbooks" onPress={() => router.push('/business/logbooks')} /> : null}
-        <Row icon="pricetags-outline" title="Cars for sale" onPress={() => router.push('/sales')} />
-        <Row icon="warning-outline" title="Stolen vehicles" onPress={() => router.push('/stolen')} />
-        <Row icon="shield-checkmark-outline" title="Check a logbook certificate" onPress={() => router.push('/verify')} />
-      </Group>
-
-      {signedIn ? (
-        <>
-          <H2>Account</H2>
-          <Group>
-            <Row icon="person-outline" title="Profile" onPress={() => router.push('/profile')} />
-            <Row icon="notifications-outline" title="Notifications" onPress={() => router.push('/notifications')} />
-            <Row icon="shield-outline" title="Message safety" onPress={() => router.push('/messages/safety')} />
-            <Row icon="log-out-outline" title="Sign out" onPress={confirmSignOut} />
-            <Row icon="trash-outline" title="Delete account" onPress={() => router.push('/delete-account')} />
-          </Group>
-        </>
-      ) : null}
-
-      <H2>Help</H2>
-      <Group>
-        <Row icon="mail-outline" title="Contact the Reggie Alerts team" onPress={() => router.push('/contact')} />
-        {pages
-          .filter(([k]) => pageLink(config, k))
-          .map(([k, label]) => (
-            <Row key={k} icon="document-outline" title={label} onPress={() => openPage(pageLink(config, k))} />
-          ))}
-      </Group>
-      <P muted style={{ textAlign: 'center', fontSize: 12 }}>Reggie Alerts {APP_VERSION}</P>
+      <Text style={{ fontSize: F.small, color: C.faint, textAlign: 'center' }}>Reggie Alerts {APP_VERSION}</Text>
     </Screen>
   );
 }

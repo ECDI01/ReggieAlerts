@@ -1,42 +1,43 @@
-import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Button, Field, H1, Notice, P, Screen } from '../components/ui';
+import { View } from 'react-native';
+import { Btn, Field, FormError, H1, Note, P, Screen } from '../components/ui';
 import { api, errorText } from '../lib/api';
-import { space } from '../lib/theme';
 
 export default function Forgot() {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [err, setErr] = useState('');
+  const [done, setDone] = useState('');
 
-  const submit = async () => {
+  const go = async () => {
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setErr('Please enter the email you signed up with.');
     setBusy(true);
-    setError(null);
+    setErr('');
     try {
-      await api.post('app/forgot', { email: email.trim() });
-      setDone(true);
+      const r = await api.post<{ message?: string }>('app/forgot', { email: email.trim() });
+      setDone(r?.message || 'If that email has an account, we\'ve sent a link to reset your password. Check your inbox and spam folder.');
     } catch (e) {
-      setError(errorText(e));
+      setErr(errorText(e));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Screen>
-      <H1>Reset your password</H1>
+    <Screen title="Reset password" back>
+      <View style={{ gap: 6 }}>
+        <H1>Forgot your password?</H1>
+        <P sub>We'll email you a link to choose a new one.</P>
+      </View>
       {done ? (
-        <>
-          <Notice kind="ok" text="If that email has a Reggie Alerts account, a reset link is on its way. Check your inbox (and junk folder)." />
-          <Button title="Back to sign in" onPress={() => router.replace('/sign-in')} />
-        </>
+        <Note kind="ok" title="Check your email">
+          {done}
+        </Note>
       ) : (
         <>
-          <P muted style={{ marginBottom: space.lg }}>We'll email you a link to choose a new password.</P>
-          <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
-          {error ? <Notice text={error} /> : null}
-          <Button title="Send reset link" onPress={submit} busy={busy} disabled={!email} />
+          <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+          <FormError message={err} />
+          <Btn label="Send reset link" busy={busy} onPress={go} />
         </>
       )}
     </Screen>
