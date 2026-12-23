@@ -1,37 +1,40 @@
 import { Feather } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { router, Tabs, useSegments } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../lib/session';
 import { C } from '../../lib/theme';
 
-const TABS: Record<string, { label: string; icon: React.ComponentProps<typeof Feather>['name'] }> = {
-  index: { label: 'Find', icon: 'search' },
-  garage: { label: 'Garage', icon: 'truck' },
-  more: { label: 'More', icon: 'menu' },
-};
+const TABS: { name: string; path: '/' | '/garage' | '/more'; label: string; icon: React.ComponentProps<typeof Feather>['name'] }[] = [
+  { name: 'index', path: '/', label: 'Find', icon: 'search' },
+  { name: 'garage', path: '/garage', label: 'Garage', icon: 'truck' },
+  { name: 'more', path: '/more', label: 'More', icon: 'menu' },
+];
 
-function Bar({ state, navigation }: any) {
+/**
+ * The bottom menu. It works out the current tab and moves with router.navigate
+ * itself, because this version of the router doesn't pass `navigation` to a custom tab bar.
+ */
+function Bar() {
   const insets = useSafeAreaInsets();
+  const segments = useSegments() as string[];
   const { me } = useSession();
+  const current = segments[0] === '(tabs)' ? (segments[1] ?? 'index') : 'index';
   const garageBadge = (me?.vehicles ?? []).reduce((n, v) => n + (v.unread || 0) + (v.pending_logs || 0) + (v.mech_requests || 0), 0);
   return (
     <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, 8) }]} accessibilityRole="tablist">
-      {state.routes.map((r: any, i: number) => {
-        const t = TABS[r.name];
-        if (!t) return null;
-        const on = state.index === i;
-        const badge = r.name === 'garage' ? garageBadge : 0;
+      {TABS.map((t) => {
+        const on = current === t.name;
+        const badge = t.name === 'garage' ? garageBadge : 0;
         return (
           <Pressable
-            key={r.key}
+            key={t.name}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             accessibilityLabel={t.label + (badge ? `, ${badge} new` : '')}
             onPress={() => {
-              const e = navigation.emit({ type: 'tabPress', target: r.key, canPreventDefault: true });
-              if (!on && !e.defaultPrevented) navigation.navigate(r.name);
+              if (!on) router.navigate(t.path);
             }}
             style={({ pressed }) => [s.tab, pressed && { backgroundColor: C.hover }]}
           >
@@ -54,7 +57,7 @@ function Bar({ state, navigation }: any) {
 
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={(p) => <Bar {...p} />}>
+    <Tabs screenOptions={{ headerShown: false }} tabBar={() => <Bar />}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="garage" />
       <Tabs.Screen name="more" />
