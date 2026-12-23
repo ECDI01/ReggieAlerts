@@ -432,11 +432,17 @@ export function Tag({ label, kind = 'line' }: { label: string; kind?: 'red' | 'b
   );
 }
 
+/** True for plain words (a string, a number, or a mix of them), which must sit inside <Text>. */
+function isText(c: React.ReactNode): boolean {
+  if (typeof c === 'string' || typeof c === 'number') return true;
+  return Array.isArray(c) && c.length > 0 && c.every((x) => typeof x === 'string' || typeof x === 'number' || x === null || x === false || x === undefined);
+}
+
 export function Note({ children, kind = 'info', title }: { children?: React.ReactNode; kind?: 'info' | 'warn' | 'ok'; title?: string }) {
   return (
     <View style={[st.note, kind === 'warn' && { borderLeftColor: C.red, backgroundColor: C.redTint }, kind === 'ok' && { borderLeftColor: C.black }]}>
       {title ? <Text style={{ fontWeight: '800', fontSize: F.body, color: C.text }}>{title}</Text> : null}
-      {typeof children === 'string' ? <Text style={{ fontSize: F.small, lineHeight: 19, color: C.text }}>{children}</Text> : children}
+      {isText(children) ? <Text style={{ fontSize: F.small, lineHeight: 19, color: C.text }}>{children}</Text> : children}
     </View>
   );
 }

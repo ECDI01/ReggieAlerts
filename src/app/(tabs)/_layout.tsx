@@ -6,10 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../lib/session';
 import { C } from '../../lib/theme';
 
-const TABS: { name: string; path: '/' | '/garage' | '/messages' | '/more'; label: string; icon: React.ComponentProps<typeof Feather>['name'] }[] = [
+const TABS: { name: string; path: '/' | '/garage' | '/messages' | '/services' | '/more'; label: string; icon: React.ComponentProps<typeof Feather>['name'] }[] = [
   { name: 'index', path: '/', label: 'Find', icon: 'search' },
   { name: 'garage', path: '/garage', label: 'Garage', icon: 'truck' },
   { name: 'messages', path: '/messages', label: 'Messages', icon: 'message-square' },
+  { name: 'services', path: '/services', label: 'Services', icon: 'tool' },
   { name: 'more', path: '/more', label: 'More', icon: 'menu' },
 ];
 
@@ -62,6 +63,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" />
       <Tabs.Screen name="garage" />
       <Tabs.Screen name="messages" />
+      <Tabs.Screen name="services" />
       <Tabs.Screen name="more" />
     </Tabs>
   );

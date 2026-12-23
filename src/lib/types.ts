@@ -98,3 +98,36 @@ export type Stats = {
 };
 
 export type Match = Partial<Vehicle> & { rego: string; state: string; report_id?: number; police_ref?: string; demo?: boolean };
+
+export type Biz = {
+  id: number;
+  name: string;
+  about?: string;
+  category: string;
+  cat_label: string;
+  services: string[];
+  suburb: string;
+  postcode: string;
+  state: string;
+  address: string;
+  areas: string[];
+  phone: string;
+  email: string;
+  website: string;
+  hours: string[];
+  quotes: boolean;
+  contactable: boolean;
+  featured: boolean;
+  demo: boolean;
+  logo: string;
+  rating: number;
+  rating_count: number;
+  claimed: boolean;
+  saved: boolean;
+  url: string;
+  reviews?: { id: number; name: string; rating: number; body: string; date: string; edited: boolean; mine: boolean }[];
+  my_review?: { rating: number; body: string; hidden: boolean } | null;
+  claimable?: boolean;
+  can_review?: boolean;
+  owner?: boolean;
+};
