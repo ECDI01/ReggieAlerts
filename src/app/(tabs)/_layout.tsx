@@ -6,9 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../lib/session';
 import { C } from '../../lib/theme';
 
-const TABS: { name: string; path: '/' | '/garage' | '/messages' | '/services' | '/more'; label: string; icon: React.ComponentProps<typeof Feather>['name'] }[] = [
+const TABS: { name: string; path: '/' | '/garage' | '/events' | '/messages' | '/services' | '/more'; label: string; icon: React.ComponentProps<typeof Feather>['name'] }[] = [
   { name: 'index', path: '/', label: 'Find', icon: 'search' },
   { name: 'garage', path: '/garage', label: 'Garage', icon: 'truck' },
+  { name: 'events', path: '/events', label: 'Events', icon: 'calendar' },
   { name: 'messages', path: '/messages', label: 'Messages', icon: 'message-square' },
   { name: 'services', path: '/services', label: 'Services', icon: 'tool' },
   { name: 'more', path: '/more', label: 'More', icon: 'menu' },
@@ -62,6 +63,7 @@ export default function TabsLayout() {
     <Tabs screenOptions={{ headerShown: false }} tabBar={() => <Bar />}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="garage" />
+      <Tabs.Screen name="events" />
       <Tabs.Screen name="messages" />
       <Tabs.Screen name="services" />
       <Tabs.Screen name="more" />
@@ -73,7 +75,7 @@ const s = StyleSheet.create({
   bar: { flexDirection: 'row', backgroundColor: C.white, borderTopWidth: 1, borderTopColor: C.line },
   tab: { flex: 1, alignItems: 'center', paddingTop: 8, paddingBottom: 4, gap: 3 },
   mark: { position: 'absolute', top: 0, left: '25%', right: '25%', height: 3 },
-  label: { fontSize: 11, fontWeight: '800', color: C.text },
+  label: { fontSize: 10.5, fontWeight: '800', color: C.text },
   badge: { position: 'absolute', top: -6, right: -12, minWidth: 18, height: 18, backgroundColor: C.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   badgeText: { color: C.white, fontSize: 10, fontWeight: '900' },
 });

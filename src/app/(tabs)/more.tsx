@@ -39,10 +39,11 @@ export default function More() {
       <Section title="Explore">
         <View>
           <Item icon="tag" title="Cars for sale" onPress={() => router.push('/sales')} />
+          <Item icon="calendar" title="Events & groups" onPress={() => router.navigate('/events')} />
         </View>
       </Section>
 
-      <Note title="New app, more on the way">Groups, events and the business dashboard are coming to this new version of the app soon. You can use them on the website in the meantime.</Note>
+      <Note title="New app, more on the way">The business dashboard is coming to this new version of the app soon. You can use them on the website in the meantime.</Note>
 
       <Section title="Help and legal">
         <View>

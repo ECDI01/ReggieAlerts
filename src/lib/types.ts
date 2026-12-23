@@ -168,3 +168,80 @@ export type Sale = {
   logbook?: { entries: number; last: string | null; last_odo: number | null; workshops: number | null } | null;
   mine?: boolean;
 };
+
+export type EventCard = {
+  id: number;
+  title: string;
+  type: string;
+  tags: string[];
+  dow: string;
+  day: string;
+  mon: string;
+  date: string;
+  time: string;
+  place: string;
+  town: string;
+  state: string;
+  entry: 'free' | 'ticketed' | string;
+  price: string;
+  image: string;
+  going: number;
+  me: '' | 'going' | 'maybe';
+  status: string;
+  group: { name: string; slug: string; url: string };
+  url: string;
+};
+
+export type EventFull = EventCard & {
+  about: string;
+  bring: string[];
+  rules: string[];
+  schedule: { time: string; title: string; detail: string }[];
+  address: string;
+  address_hidden: boolean;
+  maps: string;
+  maybe: number;
+  remind: string;
+  orders: { id: number; code: string; items: string; amount: string; checked: boolean }[];
+  admin: boolean;
+  image_full: string;
+  tickets: { id: number; name: string; note: string; price: string; cents: number; left: number }[];
+  can_buy?: boolean;
+};
+
+export type GroupCard = {
+  id: number;
+  slug: string;
+  name: string;
+  type: string;
+  town: string;
+  state: string;
+  logo: string;
+  access: string;
+  membership: string;
+  price: string;
+  members: number;
+  url: string;
+  admin?: boolean;
+};
+
+export type Comment = { id: number; parent: number; user: string; avatar: string; body: string; removed: boolean; when: string; likes: number; liked: boolean; mine: boolean; can_del: boolean; replies?: Comment[] };
+
+export type Post = {
+  id: number;
+  user: string;
+  avatar: string;
+  cat: string;
+  catname: string;
+  title: string;
+  body: string;
+  when: string;
+  likes: number;
+  liked: boolean;
+  comments: number;
+  pinned: boolean;
+  locked: boolean;
+  mine: boolean;
+  can_del: boolean;
+  preview: Comment[];
+};

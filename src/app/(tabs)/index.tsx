@@ -83,6 +83,17 @@ export default function Find() {
         <Icon name="chevron-right" color={C.faint} />
       </Pressable>
 
+      <Pressable accessibilityRole="button" accessibilityLabel="Car events and clubs" onPress={() => router.navigate('/events')} style={({ pressed }) => [s.sale, pressed && { backgroundColor: C.hover }]}>
+        <View style={s.saleIcon}>
+          <Icon name="calendar" color={C.white} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontWeight: '900', fontSize: F.large, color: C.text }}>Events & clubs</Text>
+          <Text style={{ fontSize: F.small, color: C.sub }}>Car meets, shows, runs and track days near you.</Text>
+        </View>
+        <Icon name="chevron-right" color={C.faint} />
+      </Pressable>
+
       {!me ? (
         <Pressable accessibilityRole="button" onPress={() => router.push('/register')} style={({ pressed }) => [s.promo, pressed && { opacity: 0.9 }]}>
           <View style={{ flex: 1, gap: 4 }}>
