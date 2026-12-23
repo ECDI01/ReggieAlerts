@@ -72,6 +72,17 @@ export default function Find() {
         </View>
       </Section>
 
+      <Pressable accessibilityRole="button" accessibilityLabel="Cars for sale" onPress={() => router.push('/sales')} style={({ pressed }) => [s.sale, pressed && { backgroundColor: C.hover }]}>
+        <View style={s.saleIcon}>
+          <Icon name="tag" color={C.white} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontWeight: '900', fontSize: F.large, color: C.text }}>Cars for sale</Text>
+          <Text style={{ fontSize: F.small, color: C.sub }}>Private sellers, many with their full service history.</Text>
+        </View>
+        <Icon name="chevron-right" color={C.faint} />
+      </Pressable>
+
       {!me ? (
         <Pressable accessibilityRole="button" onPress={() => router.push('/register')} style={({ pressed }) => [s.promo, pressed && { opacity: 0.9 }]}>
           <View style={{ flex: 1, gap: 4 }}>
@@ -104,5 +115,7 @@ const s = StyleSheet.create({
   plateState: { fontSize: 13, fontWeight: '900', letterSpacing: 2, color: C.text },
   step: { flexDirection: 'row', gap: S.md, alignItems: 'flex-start', backgroundColor: C.white, padding: S.md, borderBottomWidth: 1, borderBottomColor: C.line },
   stepIcon: { width: 34, height: 34, backgroundColor: C.red, alignItems: 'center', justifyContent: 'center' },
+  sale: { flexDirection: 'row', alignItems: 'center', gap: S.md, backgroundColor: C.white, borderWidth: 1.5, borderColor: C.line, padding: S.md },
+  saleIcon: { width: 40, height: 40, backgroundColor: C.red, alignItems: 'center', justifyContent: 'center' },
   promo: { backgroundColor: C.black, padding: S.lg, flexDirection: 'row', alignItems: 'center', gap: S.md },
 });

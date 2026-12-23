@@ -27,7 +27,8 @@ export function LoadingScreen({ error, onRetry }: { error?: string; onRetry?: ()
   }, [intro, lines, bar]);
 
   const line = (top: number, width: number, delay: number) => {
-    const x = lines.interpolate({ inputRange: [0, 1], outputRange: [-260 + delay, 260 + delay] });
+    // Right to left, like the speed lines trailing the car in the logo.
+    const x = lines.interpolate({ inputRange: [0, 1], outputRange: [260 + delay, -260 - width + delay] });
     return <Animated.View key={top} style={[s.line, { top, width, transform: [{ translateX: x }] }]} />;
   };
 

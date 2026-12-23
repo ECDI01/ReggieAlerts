@@ -11,14 +11,14 @@ export default function Sent() {
   const { user } = useSession();
   return (
     <Screen title="Message sent" scroll={false}>
-      <View style={{ flex: 1, justifyContent: 'center', padding: S.lg, gap: S.xl }}>
-        <View style={{ alignItems: 'center', gap: S.lg }}>
+      <View style={{ flex: 1, justifyContent: 'center', padding: S.xl, gap: 40 }}>
+        <View style={{ alignItems: 'center', gap: S.xxl }}>
           <AnimatedTick />
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ alignSelf: 'stretch', fontSize: 26, fontWeight: '900', color: C.text, textAlign: 'center' }}>
-            Thanks for looking out for
+            Thanks for contacting
           </Text>
           <Plate rego={rego} state={state} center />
-          <P sub style={{ textAlign: 'center' }}>
+          <P sub style={{ textAlign: 'center', paddingHorizontal: S.md }}>
             We've passed your message on. The owner gets a notification straight away. Your details stay private.
           </P>
         </View>

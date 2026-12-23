@@ -36,7 +36,13 @@ export default function More() {
         </View>
       )}
 
-      <Note title="New app, more on the way">Car sales, groups, events and the business dashboard are coming to this new version of the app soon. You can use them on the website in the meantime.</Note>
+      <Section title="Explore">
+        <View>
+          <Item icon="tag" title="Cars for sale" onPress={() => router.push('/sales')} />
+        </View>
+      </Section>
+
+      <Note title="New app, more on the way">Groups, events and the business dashboard are coming to this new version of the app soon. You can use them on the website in the meantime.</Note>
 
       <Section title="Help and legal">
         <View>
