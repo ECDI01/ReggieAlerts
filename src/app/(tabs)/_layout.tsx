@@ -6,9 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../lib/session';
 import { C } from '../../lib/theme';
 
-const TABS: { name: string; path: '/' | '/garage' | '/more'; label: string; icon: React.ComponentProps<typeof Feather>['name'] }[] = [
+const TABS: { name: string; path: '/' | '/garage' | '/messages' | '/more'; label: string; icon: React.ComponentProps<typeof Feather>['name'] }[] = [
   { name: 'index', path: '/', label: 'Find', icon: 'search' },
   { name: 'garage', path: '/garage', label: 'Garage', icon: 'truck' },
+  { name: 'messages', path: '/messages', label: 'Messages', icon: 'message-square' },
   { name: 'more', path: '/more', label: 'More', icon: 'menu' },
 ];
 
@@ -21,12 +22,12 @@ function Bar() {
   const segments = useSegments() as string[];
   const { me } = useSession();
   const current = segments[0] === '(tabs)' ? (segments[1] ?? 'index') : 'index';
-  const garageBadge = (me?.vehicles ?? []).reduce((n, v) => n + (v.unread || 0) + (v.pending_logs || 0) + (v.mech_requests || 0), 0);
+  const garageBadge = (me?.vehicles ?? []).reduce((n, v) => n + (v.pending_logs || 0) + (v.mech_requests || 0), 0);
   return (
     <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, 8) }]} accessibilityRole="tablist">
       {TABS.map((t) => {
         const on = current === t.name;
-        const badge = t.name === 'garage' ? garageBadge : 0;
+        const badge = t.name === 'garage' ? garageBadge : t.name === 'messages' ? Number(me?.messages?.total ?? 0) : 0;
         return (
           <Pressable
             key={t.name}
@@ -60,6 +61,7 @@ export default function TabsLayout() {
     <Tabs screenOptions={{ headerShown: false }} tabBar={() => <Bar />}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="garage" />
+      <Tabs.Screen name="messages" />
       <Tabs.Screen name="more" />
     </Tabs>
   );

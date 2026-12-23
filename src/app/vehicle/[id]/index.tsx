@@ -83,7 +83,9 @@ export default function Car() {
               <Note title="Proof being checked">Thanks. Our team usually checks rego renewals within a day.</Note>
             ) : null}
             {v.unread ? (
-              <Note title={`${v.unread} new message${v.unread === 1 ? '' : 's'} about this car`}>Messages are coming to the app soon. For now, read them on the website.</Note>
+              <Note title={`${v.unread} new message${v.unread === 1 ? '' : 's'} about this car`}>
+                <Btn small kind="black" label="Read them" onPress={() => router.push('/messages')} style={{ alignSelf: 'flex-start', marginTop: 6 }} />
+              </Note>
             ) : null}
 
             <View style={s.grid}>

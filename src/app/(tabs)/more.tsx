@@ -36,7 +36,7 @@ export default function More() {
         </View>
       )}
 
-      <Note title="New app, more on the way">Messages, local services, car sales, groups and events are coming to this new version of the app soon. You can use them on the website in the meantime.</Note>
+      <Note title="New app, more on the way">Local services, car sales, groups and events are coming to this new version of the app soon. You can use them on the website in the meantime.</Note>
 
       <Section title="Help and legal">
         <View>

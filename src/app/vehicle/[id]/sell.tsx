@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Btn, Card, ErrorBox, Field, FormError, Icon, Loading, Note, Screen, Section, Select, Tag, Toggle } from '../../../components/ui';
@@ -184,7 +184,7 @@ export default function Sell() {
                 <Btn small kind="line" label="Take down" busy={busy === 'withdraw'} onPress={() => Alert.alert('Take the listing down?', 'You can list it again later.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Take down', style: 'destructive', onPress: () => status('withdraw') }])} />
                 {!editing ? <Btn small kind="ghost" label="Edit details" onPress={() => setEditing(true)} /> : null}
               </View>
-              {l.enquiries ? <Text style={{ fontSize: F.small, color: C.sub }}>Buyer chats are coming to the app soon. For now, reply on the website.</Text> : null}
+              {l.enquiries ? <Btn small kind="line" icon="message-square" label="Buyer chats" onPress={() => router.push('/messages')} style={{ alignSelf: 'flex-start' }} /> : null}
             </>
           ) : null}
         </Card>
