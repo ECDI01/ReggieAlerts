@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
-import { CommentRow, PostCard } from '../../components/PostCard';
+import { CommentWithReplies, PostCard } from '../../components/PostCard';
 import { Btn, Empty, ErrorBox, Icon, Loading, Screen } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
 import { C, F, S } from '../../lib/theme';
@@ -25,6 +25,7 @@ export default function PostPage() {
   const [to, setTo] = useState<Comment | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [shown, setShown] = useState(true);
 
   const send = async () => {
     if (!text.trim()) return;
@@ -68,15 +69,16 @@ export default function PostPage() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen back title="Post" footer={composer} refreshing={com.refreshing} onRefresh={com.pull}>
         {post.data ? <PostCard p={post.data} slug={slug} full onDeleted={() => router.back()} /> : null}
-        <Text style={{ fontSize: F.large, fontWeight: '900', color: C.text, marginTop: S.sm }}>Comments</Text>
-        {!com.data?.items.length ? <Empty icon="message-circle" title="No comments yet" body={com.data?.can_post ? 'Start the conversation.' : undefined} /> : null}
-        {com.data?.items.map((c) => (
-          <View key={c.id} style={{ gap: S.sm }}>
-            <CommentRow c={c} onReply={com.data?.can_post ? setTo : undefined} onDeleted={com.reload} />
-            {c.replies?.map((r) => (
-              <CommentRow key={r.id} c={r} reply onReply={com.data?.can_post ? () => setTo(c) : undefined} onDeleted={com.reload} />
-            ))}
+        <Pressable onPress={() => setShown(!shown)} accessibilityRole="button" accessibilityState={{ expanded: shown }} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: S.sm, minHeight: 44, backgroundColor: pressed ? C.hover : 'transparent' })}>
+          <Text style={{ fontSize: F.large, fontWeight: '900', color: C.text }}>Comments{com.data?.items.length ? ` (${com.data.items.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0)})` : ''}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Text style={{ fontSize: F.small, fontWeight: '800', color: C.sub }}>{shown ? 'Hide' : 'Show'}</Text>
+            <Icon name={shown ? 'chevron-up' : 'chevron-down'} size={18} color={C.sub} />
           </View>
+        </Pressable>
+        {!shown ? null : !com.data?.items.length ? <Empty icon="message-circle" title="No comments yet" body={com.data?.can_post ? 'Start the conversation.' : undefined} /> : null}
+        {!shown ? null : com.data?.items.map((c) => (
+          <CommentWithReplies key={c.id} c={c} onReply={com.data?.can_post ? setTo : undefined} onDeleted={com.reload} />
         ))}
       </Screen>
     </KeyboardAvoidingView>

@@ -7,7 +7,7 @@ const LOGO = require('../../assets/splash-icon.png');
 
 /**
  * The loading page: the Reggie logo on black, with red speed lines racing past
- * and a progress bar, shown while the app connects and checks your sign-in.
+ * and a white progress stripe (both run right to left), shown while the app connects and checks your sign-in.
  */
 export function LoadingScreen({ error, onRetry }: { error?: string; onRetry?: () => void }) {
   const intro = useRef(new Animated.Value(0)).current;
@@ -59,7 +59,7 @@ export function LoadingScreen({ error, onRetry }: { error?: string; onRetry?: ()
         <>
           <View style={s.track}>
             <Animated.View
-              style={[s.fill, { transform: [{ translateX: bar.interpolate({ inputRange: [0, 1], outputRange: [-120, 200] }) }] }]}
+              style={[s.fill, { transform: [{ translateX: bar.interpolate({ inputRange: [0, 1], outputRange: [200, -120] }) }] }]}
             />
           </View>
           <Text style={s.sub}>Connecting to Reggie Alerts…</Text>
@@ -75,7 +75,7 @@ const s = StyleSheet.create({
   logo: { width: 220, height: 220 },
   line: { position: 'absolute', left: 0, height: 4, backgroundColor: C.red },
   track: { width: 200, height: 4, backgroundColor: C.black3, overflow: 'hidden' },
-  fill: { width: 120, height: 4, backgroundColor: C.red },
+  fill: { width: 120, height: 4, backgroundColor: C.white },
   sub: { color: '#BDBDBD', fontSize: F.small, fontWeight: '600', letterSpacing: 0.5 },
   err: { color: C.white, fontSize: F.body, textAlign: 'center', lineHeight: 22 },
 });

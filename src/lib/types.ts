@@ -238,6 +238,8 @@ export type Post = {
   when: string;
   likes: number;
   liked: boolean;
+  react?: Reaction | '';
+  reacts?: Partial<Record<Reaction, number>>;
   comments: number;
   pinned: boolean;
   locked: boolean;
@@ -245,3 +247,5 @@ export type Post = {
   can_del: boolean;
   preview: Comment[];
 };
+
+export type Reaction = 'love' | 'like' | 'hope' | 'celebrate';

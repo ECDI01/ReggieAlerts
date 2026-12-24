@@ -203,8 +203,8 @@ function PostsTab({ g, bump }: { g: Group; bump: number }) {
   }, [g.slug, g.me.member, cat, bump]);
 
   if (!g.can_read) return <Empty icon="lock" title="Members only" body="Join the group to see and write posts." />;
-  const big = ads.find((a) => a.kind === 'big');
-  const std = ads.filter((a) => a.kind !== 'big');
+  // Paid group ads go between posts: after the 2nd post, then after every 4th, taking turns.
+  const adAfter = (i: number) => (ads.length && (i === 1 || (i > 1 && (i - 1) % 4 === 0) || (i === items.length - 1 && items.length < 2)) ? ads[Math.max(0, Math.floor((i - 1) / 4)) % ads.length] : null);
   return (
     <>
       {g.can_post ? (
@@ -223,14 +223,13 @@ function PostsTab({ g, bump }: { g: Group; bump: number }) {
           ))}
         </ScrollView>
       ) : null}
-      {big ? <SponsorAd ad={big} /> : null}
       {err ? <ErrorBox message={err} onRetry={() => load(1)} /> : null}
       {busy ? <ActivityIndicator color={C.red} /> : null}
       {!busy && !items.length ? <Empty icon="message-square" title="No posts yet" body={g.can_post ? 'Be the first to say g\'day.' : undefined} /> : null}
       {items.map((p, i) => (
         <React.Fragment key={p.id}>
           <PostCard p={p} slug={g.slug} onDeleted={() => load(1)} />
-          {std.length && i % 4 === 2 ? <SponsorAd ad={std[Math.floor(i / 4) % std.length]} /> : null}
+          {adAfter(i) ? <SponsorAd ad={adAfter(i) as Sponsor} /> : null}
         </React.Fragment>
       ))}
       {page.page < page.pages ? <Btn kind="line" label="Show older posts" onPress={() => load(page.page + 1)} /> : null}

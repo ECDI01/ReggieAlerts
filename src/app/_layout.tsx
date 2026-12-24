@@ -12,7 +12,7 @@ import { C, F } from '../lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-const MIN_LOADING_MS = 2400;
+const MIN_LOADING_MS = 3400;
 
 function Gate() {
   const { ready, config, configError, reloadConfig } = useSession();
