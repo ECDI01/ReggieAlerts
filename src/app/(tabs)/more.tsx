@@ -16,7 +16,7 @@ export default function More() {
       {user ? (
         <Section title="Your account">
           <View>
-            <Item icon="user" title={user.username} sub={user.email} />
+            <Item icon="user" title={user.username} sub={user.email} onPress={() => router.push('/account')} />
             <Item
               icon="log-out"
               title="Sign out"
@@ -52,6 +52,8 @@ export default function More() {
       {user ? (
         <Section title="Settings">
           <View>
+            <Item icon="calendar" title="My bookings" sub="Bookings with businesses and reminders" onPress={() => router.push('/bookings')} />
+            <Item icon="user" title="Account settings" sub="Username, profile car and message settings" onPress={() => router.push('/account')} />
             <Item icon="bell" title="Notifications" sub="Turn phone notifications on or off, and send a test" onPress={() => router.push('/notifications')} />
           </View>
         </Section>
@@ -59,6 +61,7 @@ export default function More() {
 
       <Section title="Help and legal">
         <View>
+          <Item icon="send" title="Contact us" sub="Send the Reggie team a message" onPress={() => router.push('/contact')} />
           <Item icon="mail" title="Email us" sub={email} onPress={() => Linking.openURL(`mailto:${email}`)} />
           {config?.pages?.faq ? <Item icon="help-circle" title="Questions and answers" onPress={page('faq')} /> : null}
           {config?.pages?.guidelines ? <Item icon="shield" title="Community guidelines" onPress={page('guidelines')} /> : null}
