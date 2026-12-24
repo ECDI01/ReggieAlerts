@@ -4,6 +4,7 @@ export type User = {
   email_confirmed: boolean;
   is_staff: boolean;
   is_admin?: boolean;
+  staff_sections?: string[];
   is_mech: boolean;
 };
 

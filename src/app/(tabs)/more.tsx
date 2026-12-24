@@ -65,6 +65,7 @@ export default function More() {
         <Section title="Reggie team">
           <View>
             {user.is_admin ? <Item icon="bar-chart-2" title="Owner dashboard" sub="Your admin dashboard, as on the website" onPress={() => router.push({ pathname: '/staff', params: { to: 'admin' } })} /> : null}
+            {user.is_admin || (user.staff_sections ?? []).some((x) => x === 'books' || x === 'hours') ? <Item icon="briefcase" title="Company tools" sub="Books, timesheet, home office, roadmap and company details" onPress={() => router.push('/owner')} /> : null}
             <Item icon="shield" title="Staff dashboard" sub="Listings, reports, messages and the rest of the staff pages" onPress={() => router.push('/staff')} />
           </View>
         </Section>
