@@ -10,7 +10,7 @@ import { C, F, S } from '../../../lib/theme';
 const LOG_TYPES = ['Logbook service', 'Oil & filter', 'Tyres', 'Tyre rotation', 'Wheel alignment', 'Brakes', 'Battery', 'Rego renewal', 'Safety certificate (RWC)', 'Insurance', 'Air-con', 'Repair', 'Detailing', 'Other'];
 
 export default function NewLog() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, shop } = useLocalSearchParams<{ id: string; shop?: string }>();
   const [date, setDate] = useState(today());
   const [types, setTypes] = useState<string[]>([]);
   const [odometer, setOdometer] = useState('');
@@ -40,7 +40,7 @@ export default function NewLog() {
   };
 
   return (
-    <Screen title="New logbook entry" back footer={<Btn label="Save entry" busy={busy} onPress={save} />}>
+    <Screen title={shop ? 'Add to customer logbook' : 'New logbook entry'} back footer={<Btn label="Save entry" busy={busy} onPress={save} />}>
       <DateField label="Date" value={date} onChange={setDate} />
       <Chips label="Type of work (tick all that apply)" options={LOG_TYPES} value={types} onChange={setTypes} multi />
       <View style={{ flexDirection: 'row', gap: S.md }}>
@@ -51,7 +51,7 @@ export default function NewLog() {
           <Field label="Cost" value={cost} onChangeText={setCost} keyboardType="decimal-pad" placeholder="$" optional />
         </View>
       </View>
-      <Field label="Who did the work" value={provider} onChangeText={setProvider} placeholder="e.g. Smith's Auto, or Me" optional />
+      {shop ? null : <Field label="Who did the work" value={provider} onChangeText={setProvider} placeholder="e.g. Smith's Auto, or Me" optional />}
       <Field label="Notes" value={notes} onChangeText={setNotes} multiline placeholder="Parts replaced, next service due…" optional />
 
       <Section title={`Receipts and photos (${files.length} of 5)`}>

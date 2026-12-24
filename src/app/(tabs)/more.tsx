@@ -46,6 +46,7 @@ export default function More() {
       <Section title="For businesses">
         <View>
           <Item icon="briefcase" title="Business dashboard" sub="Quotes, bookings, reviews and group sponsorships" onPress={() => router.push('/biz')} />
+          <Item icon="plus-square" title="List your business" sub="Mechanics, detailers, tyres, towing and more" onPress={() => router.push('/biz/list')} />
         </View>
       </Section>
 

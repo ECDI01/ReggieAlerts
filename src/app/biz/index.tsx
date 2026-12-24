@@ -32,7 +32,7 @@ export default function BizHome() {
           icon="briefcase"
           title="No business listed yet"
           body="Mechanics, detailers, tyre shops, towing and other car businesses can list for free on Reggie Alerts. Customers can then send you quote requests and book times."
-          action={data?.listing ? <Btn icon="external-link" label="List your business" onPress={() => openWeb(data.listing)} /> : undefined}
+          action={<Btn icon="plus" label="List your business" onPress={() => router.push('/biz/list')} />}
         />
       </Screen>
     );
@@ -76,8 +76,10 @@ export default function BizHome() {
         {b.calendar || b.waiting ? <Item icon="calendar" title="Bookings calendar" sub="Open times, booking requests and your week" badge={b.waiting} onPress={() => router.push({ pathname: '/biz/calendar', params: { p } })} /> : null}
         <Item icon="star" title="Reviews" sub="Read and reply to customer reviews" badge={b.reviews} onPress={() => router.push({ pathname: '/biz/reviews', params: { p } })} />
         {b.sponsor || b.sponsoring ? <Item icon="users" title="Sponsor a local group" sub="Put your ad in front of local car clubs" onPress={() => router.push({ pathname: '/biz/sponsor', params: { p } })} /> : null}
+        <Item icon="book" title="Customer logbooks" sub="Add your work to customers' digital logbooks" onPress={() => router.push('/biz/logbooks')} />
         <Item icon="external-link" title="View your listing" sub="How customers see you in the directory" onPress={() => openWeb(b.url)} />
       </Section>
+      <Btn kind="line" icon="plus" label="List another business" onPress={() => router.push('/biz/list')} />
       <Note>Customers only ever see your business name. You see their username, never their real name.</Note>
     </Screen>
   );

@@ -87,7 +87,13 @@ export default function Business() {
             {b.demo ? <Tag label="EXAMPLE LISTING" /> : null}
           </View>
 
-          {b.owner ? <Note>This is your business. Manage it in your business dashboard.</Note> : null}
+          {b.owner ? (
+            <View style={{ gap: S.sm }}>
+              <Note>This is your business.</Note>
+              <Btn kind="black" icon="briefcase" label="Open business dashboard" onPress={() => router.push('/biz')} />
+            </View>
+          ) : null}
+          {b.claimable && !b.owner ? <Btn kind="line" icon="flag" label="Is this your business? Claim it" onPress={() => router.push({ pathname: '/business/[id]/claim', params: { id } })} /> : null}
 
           {b.contactable && !b.owner ? (
             <View style={{ gap: S.sm }}>
