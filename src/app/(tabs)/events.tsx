@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { EventRow } from '../../components/EventRow';
@@ -156,7 +157,8 @@ function GroupsList() {
           )}
         </Section>
       ) : null}
-      <Text style={{ fontSize: F.small, color: C.sub }}>Run a car, bike or 4WD club? Start your group on the Reggie Alerts website. It's free.</Text>
+      <Btn kind="black" icon="plus" label="Start a group" onPress={() => router.push('/group/new')} />
+      <Text style={{ fontSize: F.small, color: C.sub }}>Run a car, bike or 4WD club? Start your group on Reggie Alerts. It's free.</Text>
     </>
   );
 }

@@ -76,6 +76,7 @@ export default function BizHome() {
         {b.calendar || b.waiting ? <Item icon="calendar" title="Bookings calendar" sub="Open times, booking requests and your week" badge={b.waiting} onPress={() => router.push({ pathname: '/biz/calendar', params: { p } })} /> : null}
         <Item icon="star" title="Reviews" sub="Read and reply to customer reviews" badge={b.reviews} onPress={() => router.push({ pathname: '/biz/reviews', params: { p } })} />
         {b.sponsor || b.sponsoring ? <Item icon="users" title="Sponsor a local group" sub="Put your ad in front of local car clubs" onPress={() => router.push({ pathname: '/biz/sponsor', params: { p } })} /> : null}
+        <Item icon="edit-3" title="Edit business details" sub="Name, logo, description, hours, contact details" onPress={() => router.push({ pathname: '/biz/edit', params: { id: p } })} />
         <Item icon="credit-card" title="Listing subscription" sub="Your plan, and paying through the app store" onPress={() => router.push('/biz/subscription')} />
         <Item icon="book" title="Customer logbooks" sub="Add your work to customers' digital logbooks" onPress={() => router.push('/biz/logbooks')} />
         <Item icon="external-link" title="View your listing" sub="How customers see you in the directory" onPress={() => openWeb(b.url)} />
