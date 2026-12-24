@@ -4,8 +4,16 @@ import { Pressable, Text, View } from 'react-native';
 import { C, F } from '../lib/theme';
 
 /** Five stars, filled to the rating (rounded to whole stars). */
-export function Stars({ rating, count, size = 14 }: { rating: number; count?: number; size?: number }) {
+export function Stars({ rating, count, size = 14, bare }: { rating: number; count?: number; size?: number; bare?: boolean }) {
   const r = Math.round(rating);
+  if (bare)
+    return (
+      <View style={{ flexDirection: 'row', gap: 2 }} accessible accessibilityLabel={`Rated ${rating.toFixed(1)} out of 5`}>
+        {[1, 2, 3, 4, 5].map((i) => (
+          <Feather key={i} name="star" size={size} color={i <= r ? C.red : C.field} />
+        ))}
+      </View>
+    );
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }} accessibilityLabel={count ? `Rated ${rating.toFixed(1)} out of 5 from ${count} reviews` : 'No reviews yet'}>
       {[1, 2, 3, 4, 5].map((i) => (

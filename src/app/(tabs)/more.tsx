@@ -43,7 +43,11 @@ export default function More() {
         </View>
       </Section>
 
-      <Note title="New app, more on the way">The business dashboard is coming to this new version of the app soon. You can use them on the website in the meantime.</Note>
+      <Section title="For businesses">
+        <View>
+          <Item icon="briefcase" title="Business dashboard" sub="Quotes, bookings, reviews and group sponsorships" onPress={() => router.push('/biz')} />
+        </View>
+      </Section>
 
       <Section title="Help and legal">
         <View>
