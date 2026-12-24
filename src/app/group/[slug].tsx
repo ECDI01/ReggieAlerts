@@ -108,6 +108,7 @@ export default function GroupPage() {
         {member ? (
           <View style={{ flexDirection: 'row', gap: S.sm, flexWrap: 'wrap', alignItems: 'center' }}>
             <Tag label={g.me.admin ? 'YOU RUN THIS GROUP' : "YOU'RE A MEMBER"} kind="red" />
+            {g.me.admin || (g.me.role && g.me.role !== 'member') ? <Btn small kind="line" icon="settings" label="Manage" onPress={() => router.push({ pathname: '/gm/[gid]', params: { gid: String(g.id) } })} style={{ backgroundColor: C.white }} /> : null}
             {g.me.paid_until ? <Text style={{ color: '#BBBBBB', fontSize: F.small }}>Paid until {g.me.paid_until}</Text> : null}
             {!g.me.admin ? (
               <Pressable onPress={leave} accessibilityRole="button" style={{ marginLeft: 'auto', padding: 6 }}>

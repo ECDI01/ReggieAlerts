@@ -127,6 +127,14 @@ export function routeFor(data: { url?: string; tag?: string }): { path: string; 
   if (kind === 'raffle' && id) return { path: '/raffle/[id]', params: { id } };
   if (kind === 'forum' && id && q.get('g')) return { path: '/post/[id]', params: { id, slug: q.get('g')! } };
   if ((kind === 'ginvite' || kind === 'forum' || kind === 'gmsg') && q.get('g') && !/^\d+$/.test(q.get('g')!)) return { path: '/group/[slug]', params: { slug: q.get('g')! } };
+  // Group admin notifications link to the group dashboard (?g=<group id>).
+  const gid = q.get('g') && /^\d+$/.test(q.get('g')!) ? q.get('g')! : '';
+  if (gid && url.includes('group-dashboard')) {
+    if (kind === 'raffleorder') return { path: '/gm/[gid]/raffles', params: { gid } };
+    if (kind === 'sponsor') return { path: '/gm/[gid]/sponsors', params: { gid } };
+    if (kind === 'gmsg') return { path: '/gm/[gid]/messages', params: { gid } };
+    return { path: '/gm/[gid]', params: { gid } };
+  }
   if (kind === 'team' || f === 'team') return { path: '/messages/team' };
   if (kind === 'enquiry' || f === 'enquiries') return { path: '/messages/enquiries' };
   if (f === 'cars' && q.get('open')) return { path: '/messages/car/[id]', params: { id: q.get('open')! } };
