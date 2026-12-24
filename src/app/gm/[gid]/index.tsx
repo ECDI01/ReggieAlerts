@@ -49,9 +49,17 @@ export default function GroupManage() {
           {can('money') && g.feat.sponsors ? <Item icon="briefcase" title="Sponsor offers" sub="Local businesses asking to advertise in your group" onPress={go('/gm/[gid]/sponsors')} /> : null}
         </View>
       </Section>
+      <Section title="Group page and money">
+        <View>
+          {can('page') ? <Item icon="sliders" title="Group settings" sub="Name, logo, about, rules, joining and membership" onPress={go('/gm/[gid]/settings')} /> : null}
+          {can('blog') ? <Item icon="book-open" title="Blog" sub="Write and edit blog posts" onPress={go('/gm/[gid]/blog')} /> : null}
+          {g.is_owner ? <Item icon="dollar-sign" title="Ads & recommended products" sub="AdSense and affiliate links on your group's website pages" onPress={go('/gm/[gid]/ads')} /> : null}
+          {can('money') ? <Item icon="credit-card" title="Payouts & money" sub="Bank payouts and ticket sales" onPress={go('/gm/[gid]/money')} /> : null}
+        </View>
+      </Section>
       <Section title="On the website">
         <View>
-          <Item icon="external-link" title="Settings, blog, ads and payouts" sub="These are easier on a bigger screen" onPress={() => web && openWeb(web)} />
+          <Item icon="external-link" title="Group dashboard on the website" sub="Plan and billing, and everything else" onPress={() => web && openWeb(web)} />
           <Item icon="eye" title="View the group page" onPress={() => router.push({ pathname: '/group/[slug]', params: { slug: g.slug } })} />
         </View>
       </Section>
