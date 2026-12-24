@@ -3,6 +3,7 @@ export type User = {
   email: string;
   email_confirmed: boolean;
   is_staff: boolean;
+  is_admin?: boolean;
   is_mech: boolean;
 };
 

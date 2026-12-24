@@ -60,6 +60,15 @@ export default function More() {
         </Section>
       ) : null}
 
+      {user?.is_staff ? (
+        <Section title="Reggie team">
+          <View>
+            {user.is_admin ? <Item icon="bar-chart-2" title="Owner dashboard" sub="Your admin dashboard, as on the website" onPress={() => router.push({ pathname: '/staff', params: { to: 'admin' } })} /> : null}
+            <Item icon="shield" title="Staff dashboard" sub="Listings, reports, messages and the rest of the staff pages" onPress={() => router.push('/staff')} />
+          </View>
+        </Section>
+      ) : null}
+
       <Section title="Help and legal">
         <View>
           <Item icon="send" title="Contact us" sub="Send the Reggie team a message" onPress={() => router.push('/contact')} />
