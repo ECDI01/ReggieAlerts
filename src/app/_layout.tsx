@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { Btn } from '../components/ui';
 import { APP_VERSION, olderThan } from '../lib/api';
+import { refreshPush, watchPushToken, watchTaps } from '../lib/push';
 import { SessionProvider, useSession } from '../lib/session';
 import { C, F } from '../lib/theme';
 
@@ -15,8 +16,24 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 const MIN_LOADING_MS = 3400;
 
 function Gate() {
-  const { ready, config, configError, reloadConfig } = useSession();
+  const { ready, config, configError, reloadConfig, user } = useSession();
   const [shownLongEnough, setShown] = useState(false);
+  const live = ready && shownLongEnough && !!config;
+
+  // Phone notifications: keep this phone's token up to date while signed in.
+  useEffect(() => {
+    if (!user) return;
+    refreshPush().catch(() => {});
+    const sub = watchPushToken();
+    return () => sub.remove();
+  }, [user?.username]);
+
+  // Open the right screen when a notification is tapped (once the app is showing).
+  useEffect(() => {
+    if (!live) return;
+    const sub = watchTaps();
+    return () => sub.remove();
+  }, [live]);
 
   useEffect(() => {
     // Swap the still splash for the animated loading page straight away.

@@ -237,9 +237,9 @@ export function Chips({ label, options, value, onChange, multi }: { label?: stri
   );
 }
 
-export function Toggle({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) {
+export function Toggle({ label, hint, value, onChange, disabled }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
-    <Pressable accessibilityRole="switch" accessibilityState={{ checked: value }} onPress={() => onChange(!value)} style={st.toggle}>
+    <Pressable accessibilityRole="switch" accessibilityState={{ checked: value, disabled }} disabled={disabled} onPress={() => onChange(!value)} style={[st.toggle, disabled && { opacity: 0.5 }]}>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ fontSize: F.body, fontWeight: '700', color: C.text }}>{label}</Text>
         {hint ? <Text style={st.hint}>{hint}</Text> : null}

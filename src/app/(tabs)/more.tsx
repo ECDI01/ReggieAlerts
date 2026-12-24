@@ -49,6 +49,14 @@ export default function More() {
         </View>
       </Section>
 
+      {user ? (
+        <Section title="Settings">
+          <View>
+            <Item icon="bell" title="Notifications" sub="Turn phone notifications on or off, and send a test" onPress={() => router.push('/notifications')} />
+          </View>
+        </Section>
+      ) : null}
+
       <Section title="Help and legal">
         <View>
           <Item icon="mail" title="Email us" sub={email} onPress={() => Linking.openURL(`mailto:${email}`)} />

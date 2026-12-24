@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { CarCard } from '../../components/CarCard';
+import { PushOffer } from '../../components/PushOffer';
 import { ConfirmEmail } from '../../components/ConfirmEmail';
 import { SignInPrompt } from '../../components/SignInPrompt';
 import { Btn, Empty, ErrorBox, Loading, Note, Screen, Section } from '../../components/ui';
@@ -34,6 +35,7 @@ export default function Garage() {
   return (
     <Screen title="My garage" refreshing={refreshing} onRefresh={pull}>
       <ConfirmEmail />
+      <PushOffer />
       {loading && !data ? <Loading /> : null}
       {error ? <ErrorBox message={error} onRetry={reload} /> : null}
 
