@@ -50,6 +50,7 @@ export type Me = {
 
 export type Config = {
   brand: string;
+  admob?: { on: boolean; android: string; ios: string };
   pages: Record<string, string>;
   contact: { email: string; url: string };
   stolen: { map: boolean; police_tel: string; police_phone: string; police_label: string };

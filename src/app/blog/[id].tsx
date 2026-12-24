@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, Share, Text, TextInput, View } from 'react-native';
+import { AdMobBanner } from '../../components/AdMobBanner';
 import { BlogHtml } from '../../components/BlogHtml';
 import { Avatar, LikeBtn } from '../../components/PostCard';
 import { Btn, ErrorBox, Icon, Loading, Screen } from '../../components/ui';
@@ -26,6 +27,7 @@ type Post = {
   open: boolean;
   group: { id: number; name: string; slug: string; logo: string };
   picks: { name: string; url: string; note: string }[];
+  admob?: boolean;
 };
 type BComment = { id: number; parent: number; user: string; avatar: string; body: string; when: string; likes: number; liked: boolean; can_del: boolean; replies?: BComment[] };
 
@@ -117,6 +119,8 @@ export default function BlogPost() {
             ))}
           </View>
         ) : null}
+
+        {p.admob ? <AdMobBanner /> : null}
 
         {p.group.slug ? <Btn kind="line" icon="users" label={`More from ${p.group.name}`} onPress={() => router.push({ pathname: '/group/[slug]', params: { slug: p.group.slug } })} /> : null}
 

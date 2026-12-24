@@ -2,7 +2,7 @@
   "expo": {
     "name": "Reggie Alerts",
     "slug": "reggie",
-    "version": "3.5.0",
+    "version": "3.6.0",
     "scheme": "reggie",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,11 +16,11 @@
         "NSCameraUsageDescription": "Reggie Alerts uses the camera so you can photograph your car, receipts and logbook entries.",
         "NSLocationWhenInUseUsageDescription": "Reggie Alerts uses your location to show where you saw a stolen car or where a car is, only when you choose to share it."
       },
-      "buildNumber": "49"
+      "buildNumber": "50"
     },
     "android": {
       "package": "com.reggiealerts.app",
-      "versionCode": 49,
+      "versionCode": 50,
       "adaptiveIcon": {
         "backgroundColor": "#0B0B0B",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -70,7 +70,17 @@
           "locationWhenInUsePermission": "Reggie Alerts uses your location to show where you saw a stolen car or where a car is, only when you choose to share it."
         }
       ],
-      "expo-iap"
+      "expo-iap",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "skAdNetworkItems": [
+            "cstr6suwn9.skadnetwork"
+          ]
+        }
+      ]
     ],
     "extra": {
       "apiBase": "https://reggiealerts.com.au/wp-json/reggie/v1/"

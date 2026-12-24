@@ -3,6 +3,7 @@ import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { EventRow } from '../../components/EventRow';
 import { Avatar, PostCard, report } from '../../components/PostCard';
+import { AdMobBanner } from '../../components/AdMobBanner';
 import { Sponsor, SponsorAd } from '../../components/SponsorAd';
 import { Btn, Card, Empty, ErrorBox, Icon, Loading, Note, P, Screen, Section, Tag } from '../../components/ui';
 import { api, errorText } from '../../lib/api';
@@ -29,7 +30,7 @@ type Group = GroupCard & {
   raffles: number;
   raffle_open: number;
 };
-type Feed = { items: Post[]; page: number; pages: number; ads?: { feed_all?: Sponsor[] } };
+type Feed = { items: Post[]; page: number; pages: number; ads?: { feed_all?: Sponsor[]; admob?: boolean } };
 type Blog = { id: number; title: string; url: string; excerpt: string; cover: string; cat: string; date: string; mins: number; likes: number; comments: number; author: string };
 type Raffle = { id: number; title: string; price: string; left: number; max: number; draw_short: string; status: string; selling: boolean; prizes: any[] };
 
@@ -179,6 +180,7 @@ export default function GroupPage() {
 function PostsTab({ g, bump }: { g: Group; bump: number }) {
   const [items, setItems] = useState<Post[]>([]);
   const [ads, setAds] = useState<Sponsor[]>([]);
+  const [admob, setAdmob] = useState(false);
   const [page, setPage] = useState({ page: 1, pages: 1 });
   const [busy, setBusy] = useState(true);
   const [err, setErr] = useState('');
@@ -189,7 +191,10 @@ function PostsTab({ g, bump }: { g: Group; bump: number }) {
       const r = await api.get<Feed>(`groups/g/${g.slug}/feed`, { page: p, cat });
       setItems(p === 1 ? r.items : [...items, ...r.items]);
       setPage({ page: r.page, pages: r.pages });
-      if (p === 1) setAds((r.ads?.feed_all ?? []).filter((a) => a && a.who === 'sponsor'));
+      if (p === 1) {
+        setAds((r.ads?.feed_all ?? []).filter((a) => a && a.who === 'sponsor'));
+        setAdmob(!!r.ads?.admob);
+      }
       setErr('');
     } catch (e) {
       setErr(errorText(e));
@@ -205,7 +210,10 @@ function PostsTab({ g, bump }: { g: Group; bump: number }) {
 
   if (!g.can_read) return <Empty icon="lock" title="Members only" body="Join the group to see and write posts." />;
   // Paid group ads go between posts: after the 2nd post, then after every 4th, taking turns.
-  const adAfter = (i: number) => (ads.length && (i === 1 || (i > 1 && (i - 1) % 4 === 0) || (i === items.length - 1 && items.length < 2)) ? ads[Math.max(0, Math.floor((i - 1) / 4)) % ads.length] : null);
+  const slot = (i: number) => i === 1 || (i > 1 && (i - 1) % 4 === 0) || (i === items.length - 1 && items.length < 2);
+  const adAfter = (i: number) => (ads.length && slot(i) ? ads[Math.max(0, Math.floor((i - 1) / 4)) % ads.length] : null);
+  // Free groups with no sponsor: a Google ad in the same places (Reggie's AdMob).
+  const googleAfter = (i: number) => !ads.length && admob && slot(i);
   return (
     <>
       {g.can_post ? (
@@ -230,7 +238,7 @@ function PostsTab({ g, bump }: { g: Group; bump: number }) {
       {items.map((p, i) => (
         <React.Fragment key={p.id}>
           <PostCard p={p} slug={g.slug} onDeleted={() => load(1)} />
-          {adAfter(i) ? <SponsorAd ad={adAfter(i) as Sponsor} /> : null}
+          {adAfter(i) ? <SponsorAd ad={adAfter(i) as Sponsor} /> : googleAfter(i) ? <AdMobBanner /> : null}
         </React.Fragment>
       ))}
       {page.page < page.pages ? <Btn kind="line" label="Show older posts" onPress={() => load(page.page + 1)} /> : null}
