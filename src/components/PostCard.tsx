@@ -15,7 +15,7 @@ export function Avatar({ uri, name, size = 40 }: { uri?: string; name: string; s
   );
 }
 
-export function LikeBtn({ kind, id, likes, liked, onChange }: { kind: 'post' | 'comment' | 'bcomment'; id: number; likes: number; liked: boolean; onChange?: (liked: boolean, likes: number) => void }) {
+export function LikeBtn({ kind, id, likes, liked, onChange }: { kind: 'post' | 'comment' | 'bcomment' | 'blog'; id: number; likes: number; liked: boolean; onChange?: (liked: boolean, likes: number) => void }) {
   const [st, setSt] = useState({ liked, likes });
   const tap = async () => {
     const next = { liked: !st.liked, likes: st.likes + (st.liked ? -1 : 1) };

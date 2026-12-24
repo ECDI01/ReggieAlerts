@@ -251,7 +251,7 @@ function BlogTab({ slug }: { slug: string }) {
   return (
     <>
       {data.items.map((b) => (
-        <Pressable key={b.id} onPress={() => openWeb(b.url)} accessibilityRole="link" style={({ pressed }) => ({ backgroundColor: pressed ? C.hover : C.white, borderWidth: 1.5, borderColor: C.line })}>
+        <Pressable key={b.id} onPress={() => router.push({ pathname: '/blog/[id]', params: { id: String(b.id) } })} accessibilityRole="button" style={({ pressed }) => ({ backgroundColor: pressed ? C.hover : C.white, borderWidth: 1.5, borderColor: C.line })}>
           {b.cover ? <Image source={{ uri: b.cover }} style={{ width: '100%', aspectRatio: 2, backgroundColor: C.hover }} /> : null}
           <View style={{ padding: S.md, gap: 4 }}>
             {b.cat ? <Text style={{ fontSize: 11, fontWeight: '900', color: C.red, letterSpacing: 1 }}>{b.cat.toUpperCase()}</Text> : null}
