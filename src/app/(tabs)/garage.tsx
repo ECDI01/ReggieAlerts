@@ -65,9 +65,12 @@ export default function Garage() {
           </Section>
 
           {full ? (
-            <Note title="Your plan is full">
-              {`Your plan covers ${m!.allowance} car${m!.allowance === 1 ? '' : 's'}. Each extra car is ${typeof m!.next_price === 'number' ? money(m!.next_price, false) : m!.next_price} a year. Adding extra cars in the app is coming soon.`}
-            </Note>
+            <View style={{ gap: S.sm }}>
+              <Note title="Your garage is full">
+                {`Your plan covers ${m!.allowance} car${m!.allowance === 1 ? '' : 's'}. Each extra car is ${typeof m!.next_price === 'number' ? money(m!.next_price, false) : m!.next_price} a year.`}
+              </Note>
+              <Btn label="Add more cars" icon="plus" onPress={() => router.push('/extra-cars')} />
+            </View>
           ) : (
             <Btn label="Add a car" icon="plus" onPress={() => router.push('/vehicle/new')} />
           )}

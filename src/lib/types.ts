@@ -36,6 +36,8 @@ export type Membership = {
   extra: number;
   next_price: number | string;
   upgrade_url: string;
+  store_extra?: number;
+  iap?: import('./store').CarsInfo | null;
 };
 
 export type Me = {

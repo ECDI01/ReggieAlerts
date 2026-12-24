@@ -54,6 +54,7 @@ export default function More() {
         <Section title="Settings">
           <View>
             <Item icon="calendar" title="My bookings" sub="Bookings with businesses and reminders" onPress={() => router.push('/bookings')} />
+            <Item icon="truck" title="Extra cars" sub="Add more cars to your garage" onPress={() => router.push('/extra-cars')} />
             <Item icon="user" title="Account settings" sub="Username, profile car and message settings" onPress={() => router.push('/account')} />
             <Item icon="bell" title="Notifications" sub="Turn phone notifications on or off, and send a test" onPress={() => router.push('/notifications')} />
           </View>
